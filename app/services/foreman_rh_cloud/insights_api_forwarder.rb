@@ -11,30 +11,6 @@ module ForemanRhCloud
     #
     # Foreman Permission   | Paths
     # ---------------------|--------------------------------------------------
-    # view_compliance      | GET /api/inventory/v1/hosts(/*)
-    # view_compliance      | GET /api/compliance/v2/systems
-    # view_compliance      | GET /api/compliance/v2/systems/{system_id}
-    # view_compliance      | GET /api/compliance/v2/systems/os_versions
-    # view_compliance      | GET /api/compliance/v2/systems/{system_id}/policies
-    # view_compliance      | GET /api/compliance/v2/systems/{system_id}/reports
-    # view_compliance      | GET /api/compliance/v2/reports/{report_id}/systems
-    # view_compliance      | GET /api/compliance/v2/reports/{report_id}/systems/{system_id}
-    # view_compliance      | GET /api/compliance/v2/reports/{report_id}/systems/os_versions
-    # view_compliance      | GET /api/compliance/v2/policies/{policy_id}/systems/os_versions
-    # view_compliance      | GET /api/compliance/v2/*
-    # edit_compliance      | POST /api/compliance/v2/policies
-    # edit_compliance      | DELETE /api/compliance/v2/policies/{policy_id}
-    # edit_compliance      | PATCH /api/compliance/v2/policies/{policy_id}
-    # edit_compliance      | POST /api/compliance/v2/policies/{policy_id}/systems
-    # edit_compliance      | DELETE /api/compliance/v2/policies/{policy_id}/systems/{system_id}
-    # edit_compliance      | PATCH /api/compliance/v2/policies/{policy_id}/systems/{system_id}
-    # edit_compliance      | POST /api/compliance/v2/policies/{policy_id}/tailorings
-    # edit_compliance      | PATCH /api/compliance/v2/policies/{policy_id}/tailorings/{tailoring_id}
-    # edit_compliance      | POST /api/compliance/v2/policies/{policy_id}/tailorings/{tailoring_id}/rules
-    # edit_compliance      | DELETE /api/compliance/v2/policies/{policy_id}/tailorings/{tailoring_id}/rules/{rule_id}
-    # edit_compliance      | PATCH /api/compliance/v2/policies/{policy_id}/tailorings/{tailoring_id}/rules/{rule_id}
-    # edit_compliance      | DELETE /api/compliance/v2/reports/{report_id}
-    #
     # view_vulnerability   | GET /api/inventory/v1/hosts(/*)
     # view_vulnerability   | GET /api/vulnerability/v1/*
     #                      | POST /api/vulnerability/v1/vulnerabilities/cves
@@ -55,156 +31,12 @@ module ForemanRhCloud
     #                      | POST /api/insights/v1/rule/{rule_id}/unack_hosts/
     #
     SCOPED_REQUESTS = [
-      # Inventory hosts - shared dependency;
-      #                 - requires view_advisor, view_compliance, or view_vulnerability for GET
+      # Inventory hosts - shared dependency; requires view_advisor or view_vulnerability for GET
       {
         test: %r{^api/inventory/v1/hosts(/.*)?$},
         tag_name: :tags,
         permissions: {
-          'GET' => [:view_advisor, :view_compliance, :view_vulnerability],
-        },
-      },
-      # Policies - requires view_compliance for GET, edit_compliance for POST/DELETE/PATCH
-      {
-        test: %r{^api/compliance/v2/policies(/[^/]*)?$},
-        permissions: {
-          'GET' => :view_compliance,
-          'POST' => :edit_compliance,
-          'DELETE' => :edit_compliance,
-          'PATCH' => :edit_compliance,
-        },
-      },
-      # System and policies assigned to them - requires view_compliance for GET, edit_compliance for POST/DELETE/PATCH
-      {
-        test: %r{^api/compliance/v2/policies/[^/]+/systems(/[^/]*)?$},
-        tag_name: :tags,
-        permissions: {
-          'GET' => :view_compliance,
-          'POST' => :edit_compliance,
-          'DELETE' => :edit_compliance,
-          'PATCH' => :edit_compliance,
-        },
-      },
-      # Tailorings of assigned policies - requires view_compliance for GET, edit_compliance for POST/PATCH
-      {
-        test: %r{^api/compliance/v2/policies/[^/]+/tailorings(/[^/]*)?$},
-        permissions: {
-          'GET' => :view_compliance,
-          'POST' => :edit_compliance,
-          'PATCH' => :edit_compliance,
-        },
-      },
-      # Rules of Tailorings - requires view_compliance for GET, edit_compliance for POST/DELETE/PATCH
-      {
-        test: %r{^api/compliance/v2/policies/[^/]+/tailorings/[^/]+/rules(/[^/]*)?$},
-        permissions: {
-          'GET' => :view_compliance,
-          'POST' => :edit_compliance,
-          'DELETE' => :edit_compliance,
-          'PATCH' => :edit_compliance,
-        },
-      },
-      # Compliance Reports - requires view_compliance for GET, edit_compliance for DELETE
-      {
-        test: %r{^api/compliance/v2/reports(/[^/]*)?$},
-        permissions: {
-          'GET' => :view_compliance,
-          'DELETE' => :edit_compliance,
-        },
-      },
-      # Systems assigned to a report - requires view_compliance for GET
-      {
-        test: %r{^api/compliance/v2/reports/[^/]+/systems$},
-        tag_name: :tags,
-        permissions: {
-          'GET' => :view_compliance,
-        },
-      },
-      # Individual system in a report - requires view_compliance for GET
-      {
-        test: %r{^api/compliance/v2/reports/[^/]+/systems/[^/]+$},
-        tag_name: :tags,
-        permissions: {
-          'GET' => :view_compliance,
-        },
-      },
-      # OS versions for systems in a report - requires view_compliance for GET
-      {
-        test: %r{^api/compliance/v2/reports/[^/]+/systems/os_versions$},
-        tag_name: :tags,
-        permissions: {
-          'GET' => :view_compliance,
-        },
-      },
-      # OS versions for systems in a policy - requires view_compliance for GET
-      {
-        test: %r{^api/compliance/v2/policies/[^/]+/systems/os_versions$},
-        tag_name: :tags,
-        permissions: {
-          'GET' => :view_compliance,
-        },
-      },
-      # Compliance Systems list - requires view_compliance for GET
-      {
-        test: %r{^api/compliance/v2/systems$},
-        tag_name: :tags,
-        permissions: {
-          'GET' => :view_compliance,
-        },
-      },
-      # Individual compliance system - requires view_compliance for GET
-      {
-        test: %r{^api/compliance/v2/systems/[^/]+$},
-        tag_name: :tags,
-        permissions: {
-          'GET' => :view_compliance,
-        },
-      },
-      # OS versions for all systems - requires view_compliance for GET
-      {
-        test: %r{^api/compliance/v2/systems/os_versions$},
-        tag_name: :tags,
-        permissions: {
-          'GET' => :view_compliance,
-        },
-      },
-      # Policies for a specific system - requires view_compliance for GET
-      {
-        test: %r{^api/compliance/v2/systems/[^/]+/policies$},
-        tag_name: :tags,
-        permissions: {
-          'GET' => :view_compliance,
-        },
-      },
-      # Reports for a specific system - requires view_compliance for GET
-      {
-        test: %r{^api/compliance/v2/systems/[^/]+/reports$},
-        tag_name: :tags,
-        permissions: {
-          'GET' => :view_compliance,
-        },
-      },
-      # Test results for a report - requires view_compliance for GET
-      {
-        test: %r{^api/compliance/v2/reports/[^/]+/test_results$},
-        tag_name: :tags,
-        permissions: {
-          'GET' => :view_compliance,
-        },
-      },
-      # Individual test result in a report - requires view_compliance for GET
-      {
-        test: %r{^api/compliance/v2/reports/[^/]+/test_results/[^/]+$},
-        tag_name: :tags,
-        permissions: {
-          'GET' => :view_compliance,
-        },
-      },
-      # Other compliance endpoints - GET requires view_compliance
-      {
-        test: %r{^api/compliance/v2/.*},
-        permissions: {
-          'GET' => :view_compliance,
+          'GET' => [:view_advisor, :view_vulnerability],
         },
       },
       # Vulnerability CVEs list and IDs - GET/POST require view_vulnerability
@@ -329,6 +161,9 @@ module ForemanRhCloud
       },
     ].freeze
 
+    # Already resolved into organization/location by Foreman's taxonomy resolution; re-forwarding them breaks strict downstream specs (e.g. Vulnerability Engine Manager).
+    FOREMAN_TAXONOMY_PARAMS = %w[organization_id location_id].freeze
+
     def forward_request(original_request, path, controller_name, user, organization, location)
       http_method = original_request.request_method
       pattern = resolve_pattern(path)
@@ -400,7 +235,7 @@ module ForemanRhCloud
     end
 
     def prepare_forward_params(original_request, path, user:, organization:, location:)
-      forward_params = original_request.query_parameters.to_a
+      forward_params = original_request.query_parameters.except(*FOREMAN_TAXONOMY_PARAMS).to_a
 
       tag_name = scope_request?(original_request, path)
       forward_params += prepare_tags(user, organization, location, tag_name) if tag_name

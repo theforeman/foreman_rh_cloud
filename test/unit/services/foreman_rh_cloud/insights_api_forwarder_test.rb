@@ -58,6 +58,14 @@ class UIRequestForwarderTest < ActiveSupport::TestCase
     end
   end
 
+  test 'should reject compliance endpoints on the 3.18 branch' do
+    req = build_request(method: 'GET', uri: '/api/compliance/v2/systems')
+
+    assert_raises(::ForemanRhCloud::InsightsApiForwarder::UnsupportedOperationError) do
+      @forwarder.forward_request(req, 'api/compliance/v2/systems', 'test_controller', @user, @organization, @location)
+    end
+  end
+
   test 'should merge URI params in GET requests' do
     user_agent = { :foo => :bar }
     params = { :page => 5, :per_page => 42 }
@@ -81,6 +89,29 @@ class UIRequestForwarderTest < ActiveSupport::TestCase
     end
 
     @forwarder.forward_request(req, 'api/vulnerability/v1/cves/abc-123/affected_systems', 'test_controller', @user, @organization, @location)
+  end
+
+  test 'should not forward organization_id or location_id query params' do
+    params = { 'organization_id' => @organization.id.to_s, 'location_id' => @location.id.to_s, :page => 5 }
+
+    req = ActionDispatch::Request.new(
+      'REQUEST_URI' => '/api/insights/v1/stats/systems',
+      'REQUEST_METHOD' => 'GET',
+      'rack.input' => ::Puma::NullIO.new,
+      'action_dispatch.request.query_parameters' => params
+    )
+
+    @user.stubs(:can?).with(:view_advisor).returns(true)
+    ::ForemanRhCloud::TagsAuth.any_instance.expects(:update_tag)
+    @forwarder.expects(:execute_cloud_request).with do |actual_params|
+      actual = actual_params[:headers][:params]
+      assert_nil(actual.find { |param| param[0].to_s == 'organization_id' })
+      assert_nil(actual.find { |param| param[0].to_s == 'location_id' })
+      assert_equal 5, actual.find { |param| param[0] == :page }[1]
+      true
+    end
+
+    @forwarder.forward_request(req, 'api/insights/v1/stats/systems', 'test_controller', @user, @organization, @location)
   end
 
   test 'should reject unmapped POST requests' do
@@ -162,95 +193,6 @@ class UIRequestForwarderTest < ActiveSupport::TestCase
     assert_nil result
   end
 
-  test 'scope_request? should return tag_name for compliance systems endpoint' do
-    get_req = ActionDispatch::Request.new(
-      'REQUEST_URI' => '/api/compliance/v2/systems',
-      'REQUEST_METHOD' => 'GET',
-      'rack.input' => ::Puma::NullIO.new
-    )
-
-    result = @forwarder.send(:scope_request?, get_req, 'api/compliance/v2/systems')
-    assert_equal :tags, result
-  end
-
-  test 'scope_request? should return tag_name for compliance report systems endpoint' do
-    get_req = ActionDispatch::Request.new(
-      'REQUEST_URI' => '/api/compliance/v2/reports/report-123/systems',
-      'REQUEST_METHOD' => 'GET',
-      'rack.input' => ::Puma::NullIO.new
-    )
-
-    result = @forwarder.send(:scope_request?, get_req, 'api/compliance/v2/reports/report-123/systems')
-    assert_equal :tags, result
-  end
-
-  test 'scope_request? should return tag_name for individual compliance system endpoint' do
-    get_req = ActionDispatch::Request.new(
-      'REQUEST_URI' => '/api/compliance/v2/systems/system-456',
-      'REQUEST_METHOD' => 'GET',
-      'rack.input' => ::Puma::NullIO.new
-    )
-
-    result = @forwarder.send(:scope_request?, get_req, 'api/compliance/v2/systems/system-456')
-    assert_equal :tags, result
-  end
-
-  test 'scope_request? should return tag_name for system policies endpoint' do
-    get_req = ActionDispatch::Request.new(
-      'REQUEST_URI' => '/api/compliance/v2/systems/system-456/policies',
-      'REQUEST_METHOD' => 'GET',
-      'rack.input' => ::Puma::NullIO.new
-    )
-
-    result = @forwarder.send(:scope_request?, get_req, 'api/compliance/v2/systems/system-456/policies')
-    assert_equal :tags, result
-  end
-
-  test 'scope_request? should return tag_name for system reports endpoint' do
-    get_req = ActionDispatch::Request.new(
-      'REQUEST_URI' => '/api/compliance/v2/systems/system-456/reports',
-      'REQUEST_METHOD' => 'GET',
-      'rack.input' => ::Puma::NullIO.new
-    )
-
-    result = @forwarder.send(:scope_request?, get_req, 'api/compliance/v2/systems/system-456/reports')
-    assert_equal :tags, result
-  end
-
-  test 'scope_request? should return tag_name for report test_results list endpoint' do
-    get_req = ActionDispatch::Request.new(
-      'REQUEST_URI' => '/api/compliance/v2/reports/report-123/test_results',
-      'REQUEST_METHOD' => 'GET',
-      'rack.input' => ::Puma::NullIO.new
-    )
-
-    result = @forwarder.send(:scope_request?, get_req, 'api/compliance/v2/reports/report-123/test_results')
-    assert_equal :tags, result
-  end
-
-  test 'scope_request? should return tag_name for individual test_result endpoint' do
-    get_req = ActionDispatch::Request.new(
-      'REQUEST_URI' => '/api/compliance/v2/reports/report-123/test_results/result-456',
-      'REQUEST_METHOD' => 'GET',
-      'rack.input' => ::Puma::NullIO.new
-    )
-
-    result = @forwarder.send(:scope_request?, get_req, 'api/compliance/v2/reports/report-123/test_results/result-456')
-    assert_equal :tags, result
-  end
-
-  test 'trailing slash on tagged endpoint should still resolve to tagged pattern' do
-    get_req = ActionDispatch::Request.new(
-      'REQUEST_URI' => '/api/compliance/v2/systems/',
-      'REQUEST_METHOD' => 'GET',
-      'rack.input' => ::Puma::NullIO.new
-    )
-
-    # Must resolve to the tagged systems pattern, not the untagged catch-all
-    result = @forwarder.send(:scope_request?, get_req, 'api/compliance/v2/systems/')
-    assert_equal :tags, result
-  end
-
   test 'trailing slash on vulnerability endpoint should still resolve to tagged pattern' do
     get_req = ActionDispatch::Request.new(
       'REQUEST_URI' => '/api/vulnerability/v1/cves/CVE-2024-1234/affected_systems/',
@@ -302,20 +244,7 @@ class UIRequestForwarderTest < ActiveSupport::TestCase
     req = build_request(method: 'GET', uri: '/api/inventory/v1/hosts')
 
     @user.stubs(:can?).with(:view_advisor).returns(false)
-    @user.stubs(:can?).with(:view_compliance).returns(false)
     @user.stubs(:can?).with(:view_vulnerability).returns(true)
-    ::ForemanRhCloud::TagsAuth.any_instance.expects(:update_tag)
-    @forwarder.expects(:execute_cloud_request).returns(true)
-
-    @forwarder.forward_request(req, 'api/inventory/v1/hosts', 'test_controller', @user, @organization, @location)
-  end
-
-  test 'should allow GET request to inventory hosts when user has view_compliance permission' do
-    req = build_request(method: 'GET', uri: '/api/inventory/v1/hosts')
-
-    @user.stubs(:can?).with(:view_advisor).returns(false)
-    @user.stubs(:can?).with(:view_compliance).returns(true)
-    @user.stubs(:can?).with(:view_vulnerability).returns(false)
     ::ForemanRhCloud::TagsAuth.any_instance.expects(:update_tag)
     @forwarder.expects(:execute_cloud_request).returns(true)
 
@@ -326,7 +255,6 @@ class UIRequestForwarderTest < ActiveSupport::TestCase
     req = build_request(method: 'GET', uri: '/api/inventory/v1/hosts')
 
     @user.stubs(:can?).with(:view_advisor).returns(false)
-    @user.stubs(:can?).with(:view_compliance).returns(false)
     @user.stubs(:can?).with(:view_vulnerability).returns(false)
 
     assert_raises(::Foreman::PermissionMissingException) do
@@ -354,40 +282,9 @@ class UIRequestForwarderTest < ActiveSupport::TestCase
   HTTP_METHODS = %w[GET HEAD POST PUT PATCH DELETE OPTIONS].freeze
 
   PERMISSION_MAPPINGS = [
-    # Inventory hosts - shared dependency (any one of three permissions grants GET access)
-    { path: 'api/inventory/v1/hosts', permissions: { 'GET' => [:view_advisor, :view_compliance, :view_vulnerability] } },
-    { path: 'api/inventory/v1/hosts/abc-123', permissions: { 'GET' => [:view_advisor, :view_compliance, :view_vulnerability] } },
-    # Compliance - policies (pattern policies(/[^/]*)?$ matches both list and individual with same permissions)
-    { path: 'api/compliance/v2/policies', permissions: { 'GET' => :view_compliance, 'POST' => :edit_compliance, 'DELETE' => :edit_compliance, 'PATCH' => :edit_compliance } },
-    { path: 'api/compliance/v2/policies/policy-123', permissions: { 'GET' => :view_compliance, 'POST' => :edit_compliance, 'DELETE' => :edit_compliance, 'PATCH' => :edit_compliance } },
-    # Compliance - policy systems (pattern systems(/[^/]*)?$ matches both list and individual)
-    { path: 'api/compliance/v2/policies/policy-123/systems', permissions: { 'GET' => :view_compliance, 'POST' => :edit_compliance, 'DELETE' => :edit_compliance, 'PATCH' => :edit_compliance } },
-    { path: 'api/compliance/v2/policies/policy-123/systems/system-456', permissions: { 'GET' => :view_compliance, 'POST' => :edit_compliance, 'DELETE' => :edit_compliance, 'PATCH' => :edit_compliance } },
-    # Compliance - tailorings (pattern tailorings(/[^/]*)?$ matches both list and individual)
-    { path: 'api/compliance/v2/policies/policy-123/tailorings', permissions: { 'GET' => :view_compliance, 'POST' => :edit_compliance, 'PATCH' => :edit_compliance } },
-    { path: 'api/compliance/v2/policies/policy-123/tailorings/tailoring-789', permissions: { 'GET' => :view_compliance, 'POST' => :edit_compliance, 'PATCH' => :edit_compliance } },
-    # Compliance - tailoring rules (pattern rules(/[^/]*)?$ matches both list and individual)
-    { path: 'api/compliance/v2/policies/policy-123/tailorings/tailoring-789/rules', permissions: { 'GET' => :view_compliance, 'POST' => :edit_compliance, 'DELETE' => :edit_compliance, 'PATCH' => :edit_compliance } },
-    { path: 'api/compliance/v2/policies/policy-123/tailorings/tailoring-789/rules/rule-999', permissions: { 'GET' => :view_compliance, 'POST' => :edit_compliance, 'DELETE' => :edit_compliance, 'PATCH' => :edit_compliance } },
-    # Compliance - reports (pattern reports(/[^/]*)?$ matches both list and individual)
-    { path: 'api/compliance/v2/reports', permissions: { 'GET' => :view_compliance, 'DELETE' => :edit_compliance } },
-    { path: 'api/compliance/v2/reports/report-123', permissions: { 'GET' => :view_compliance, 'DELETE' => :edit_compliance } },
-    { path: 'api/compliance/v2/reports/report-123/systems', permissions: { 'GET' => :view_compliance } },
-    { path: 'api/compliance/v2/reports/report-123/systems/system-456', permissions: { 'GET' => :view_compliance } },
-    { path: 'api/compliance/v2/reports/report-123/systems/os_versions', permissions: { 'GET' => :view_compliance } },
-    # Compliance - test results
-    { path: 'api/compliance/v2/reports/report-123/test_results', permissions: { 'GET' => :view_compliance } },
-    { path: 'api/compliance/v2/reports/report-123/test_results/result-456', permissions: { 'GET' => :view_compliance } },
-    # Compliance - policy system os_versions
-    { path: 'api/compliance/v2/policies/policy-123/systems/os_versions', permissions: { 'GET' => :view_compliance } },
-    # Compliance - systems
-    { path: 'api/compliance/v2/systems', permissions: { 'GET' => :view_compliance } },
-    { path: 'api/compliance/v2/systems/system-456', permissions: { 'GET' => :view_compliance } },
-    { path: 'api/compliance/v2/systems/os_versions', permissions: { 'GET' => :view_compliance } },
-    { path: 'api/compliance/v2/systems/system-456/policies', permissions: { 'GET' => :view_compliance } },
-    { path: 'api/compliance/v2/systems/system-456/reports', permissions: { 'GET' => :view_compliance } },
-    # Compliance - catch-all
-    { path: 'api/compliance/v2/profiles', permissions: { 'GET' => :view_compliance } },
+    # Inventory hosts (either permission grants GET access)
+    { path: 'api/inventory/v1/hosts', permissions: { 'GET' => [:view_advisor, :view_vulnerability] } },
+    { path: 'api/inventory/v1/hosts/abc-123', permissions: { 'GET' => [:view_advisor, :view_vulnerability] } },
     # Vulnerability - CVEs list and IDs (GET/POST)
     { path: 'api/vulnerability/v1/vulnerabilities/cves', permissions: { 'GET' => :view_vulnerability, 'POST' => :view_vulnerability } },
     { path: 'api/vulnerability/v1/vulnerabilities/cves/ids', permissions: { 'GET' => :view_vulnerability, 'POST' => :view_vulnerability } },
