@@ -59,7 +59,7 @@ module ForemanRhCloud
               '/foreman_rh_cloud/insights_cloud': [:index], # for bookmarks and later for showing the page
               'insights_cloud/hits': [:index, :show, :auto_complete_search, :resolutions],
               'insights_cloud/settings': [:index, :show],
-              'insights_cloud/ui_requests': [:forward_request, :translate_insights_host],
+              'insights_cloud/ui_requests': [:translate_insights_host],
               'react': [:index],
             },
             :resource_type => ::InsightsHit.name
@@ -72,26 +72,37 @@ module ForemanRhCloud
             :control_organization_insights,
             'insights_cloud/settings': [:set_org_parameter]
           )
+          # Insights Compliance permissions
+          permission(
+            :view_compliance,
+            { 'insights_cloud/ui_requests': [:forward_request] },
+            :resource_type => 'ForemanRhCloud'
+          )
+          permission(
+            :edit_compliance,
+            { 'insights_cloud/ui_requests': [:forward_request] },
+            :resource_type => 'ForemanRhCloud'
+          )
           # Insights Vulnerability permissions
           permission(
             :view_vulnerability,
-            {},
+            { 'insights_cloud/ui_requests': [:forward_request] },
             :resource_type => 'ForemanRhCloud'
           )
           permission(
             :edit_vulnerability,
-            {},
+            { 'insights_cloud/ui_requests': [:forward_request] },
             :resource_type => 'ForemanRhCloud'
           )
           # Insights Advisor permissions
           permission(
             :view_advisor,
-            {},
+            { 'insights_cloud/ui_requests': [:forward_request] },
             :resource_type => 'ForemanRhCloud'
           )
           permission(
             :edit_advisor,
-            {},
+            { 'insights_cloud/ui_requests': [:forward_request] },
             :resource_type => 'ForemanRhCloud'
           )
         end
@@ -99,19 +110,19 @@ module ForemanRhCloud
         # Core RH Cloud permissions for inventory upload and sync
         rh_cloud_permissions = [:view_foreman_rh_cloud, :generate_foreman_rh_cloud, :view_insights_hits, :dispatch_cloud_requests, :control_organization_insights]
 
-        # Insights application permissions (Vulnerability, Advisor)
-        insights_permissions = [:view_vulnerability, :edit_vulnerability, :view_advisor, :edit_advisor]
+        # Insights application permissions (Compliance, Vulnerability, Advisor)
+        insights_permissions = [:view_compliance, :edit_compliance, :view_vulnerability, :edit_vulnerability, :view_advisor, :edit_advisor]
 
         plugin_permissions = rh_cloud_permissions + insights_permissions
 
-        read_only_permissions = [:view_foreman_rh_cloud, :view_insights_hits, :view_vulnerability, :view_advisor]
+        read_only_permissions = [:view_foreman_rh_cloud, :view_insights_hits, :view_compliance, :view_vulnerability, :view_advisor]
 
         role 'ForemanRhCloud', plugin_permissions, 'Role granting permissions to view the hosts inventory,
                                                     generate a report, upload it to the cloud, download it locally,
-                                                    and manage Insights Vulnerability and Advisor features'
+                                                    and manage Insights Compliance, Vulnerability and Advisor features'
 
         role 'ForemanRhCloud Read Only', read_only_permissions, 'Role granting read-only permissions to view
-                                                                 Insights Vulnerability, Advisor, and host inventory'
+                                                                 Insights Compliance, Vulnerability, Advisor, and host inventory'
 
         add_permissions_to_default_roles Role::ORG_ADMIN => plugin_permissions,
           Role::MANAGER => plugin_permissions,
@@ -126,14 +137,20 @@ module ForemanRhCloud
             url_hash: { controller: :react, action: :index },
             parent: :insights_menu,
             if: -> { !ForemanRhCloud.with_iop_smart_proxy? }
-          menu :top_menu, :insights_hits, caption: N_('Recommendations'), url: '/foreman_rh_cloud/insights_cloud', url_hash: { controller: :react, action: :index }, parent: :insights_menu
+          menu :top_menu,
+            :insights_hits,
+            caption: N_('Recommendations'),
+            url: '/foreman_rh_cloud/insights_cloud',
+            url_hash: { controller: :react, action: :index },
+            parent: :insights_menu,
+            if: -> { ForemanRhCloud.with_iop_smart_proxy? ? (User.current&.can?(:view_advisor) && User.current&.can?(:view_insights_hits)) : User.current&.can?(:view_insights_hits) }
           menu :top_menu,
             :insights_vulnerability,
             caption: N_('Vulnerability'),
             url: '/foreman_rh_cloud/insights_vulnerability',
             url_hash: { controller: :react, action: :index },
             parent: :insights_menu,
-            if: -> { ForemanRhCloud.with_iop_smart_proxy? }
+            if: -> { ForemanRhCloud.with_iop_smart_proxy? && User.current&.can?(:view_vulnerability) }
         end
 
         # In IoP case we want the page to be in the admin menu
