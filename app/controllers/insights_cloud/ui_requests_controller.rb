@@ -18,6 +18,16 @@ module InsightsCloud
       )
 
       render json: @cloud_response, status: @cloud_response.code
+    rescue RestClient::Exceptions::Timeout => e
+      response_obj = e.response.presence || e.exception
+      render json: { error: response_obj.to_s }, status: :gateway_timeout
+    rescue RestClient::ExceptionWithResponse => e
+      response_obj = e.response.presence || e.exception
+      code = response_obj.try(:code) || response_obj.try(:http_code) || 502
+      render json: { error: response_obj.to_s }, status: code
+    rescue StandardError => e
+      logger.warn("Public cloud request failed: #{e}")
+      render json: { error: e.to_s }, status: :bad_gateway
     end
 
     # The method that "proxies" requests over to Cloud
