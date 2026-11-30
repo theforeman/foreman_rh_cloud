@@ -36,7 +36,11 @@ module ForemanRhCloud
       file_server = Rack::Files.new(iop_root)
       iop_app = lambda do |env|
         unless ForemanRhCloud.with_iop_smart_proxy?
-          body = Rails.root.join('public', '404.html').read rescue 'Not Found'
+          body = begin
+                   Rails.root.join('public/404.html').read
+                 rescue StandardError
+                   'Not Found'
+                 end
           return [404, { 'content-type' => 'text/html' }, [body]]
         end
         path = env[Rack::PATH_INFO]
