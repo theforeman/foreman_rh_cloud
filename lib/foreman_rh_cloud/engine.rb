@@ -37,10 +37,10 @@ module ForemanRhCloud
       iop_app = lambda do |env|
         unless ForemanRhCloud.with_iop_smart_proxy?
           body = begin
-                   Rails.root.join('public/404.html').read
-                 rescue StandardError
-                   'Not Found'
-                 end
+            Rails.root.join('public/404.html').read
+          rescue StandardError
+            'Not Found'
+          end
           return [404, { 'content-type' => 'text/html' }, [body]]
         end
         path = env[Rack::PATH_INFO]
