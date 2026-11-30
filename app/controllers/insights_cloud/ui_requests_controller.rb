@@ -14,7 +14,7 @@ module InsightsCloud
       @cloud_response = ::ForemanRhCloud::InsightsApiForwarder.new.forward_public_request(
         request,
         path_to_forward,
-        Organization.unscoped.first
+        nil
       )
 
       render json: @cloud_response, status: @cloud_response.code
