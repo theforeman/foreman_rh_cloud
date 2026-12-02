@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>API Documentation (Swagger / OpenAPI)</title>
+  <title>IoP API Documentation (Swagger / OpenAPI)</title>
   <link rel="stylesheet" href="swagger-ui.css" />
   <style>
     body {
@@ -28,6 +28,9 @@
       color: #cf1322;
       line-height: 1.5;
     }
+    .swagger-ui .topbar .link {
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -45,7 +48,6 @@
         errorBox.innerHTML = '<strong>Failed to load Swagger UI library.</strong>';
         return;
       }
-
       window.ui = SwaggerUIBundle({
         urls: [
           { url: "/insights_cloud/api/insights/v1/openapi.json", name: "Advisor" },
@@ -53,6 +55,7 @@
         ],
         dom_id: '#swagger-ui',
         deepLinking: true,
+        filter: true,
         presets: [
           SwaggerUIBundle.presets.apis,
           SwaggerUIStandalonePreset
@@ -63,3 +66,4 @@
   </script>
 </body>
 </html>
+
