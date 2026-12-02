@@ -112,6 +112,14 @@ module ForemanRhCloud
           )
         end
 
+        security_block :foreman_rh_cloud_public do
+          permission(
+            :view_iop_openapi_specs,
+            { 'insights_cloud/ui_requests': [:make_public] },
+            :public => true
+          )
+        end
+
         # Core RH Cloud permissions for inventory upload and sync
         rh_cloud_permissions = [:view_foreman_rh_cloud, :generate_foreman_rh_cloud, :view_insights_hits, :dispatch_cloud_requests, :control_organization_insights]
 
