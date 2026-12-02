@@ -28,7 +28,7 @@ module InsightsCloud
         nil
       )
 
-      render json: @cloud_response, status: @cloud_response.code
+      render body: @cloud_response.body, status: @cloud_response.code, content_type: 'application/json'
     rescue RestClient::Exceptions::Timeout => e
       response_obj = e.response.presence || e.exception
       render json: { error: response_obj.to_s }, status: :gateway_timeout
