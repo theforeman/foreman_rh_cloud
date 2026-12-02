@@ -31,10 +31,12 @@ module InsightsCloud
       render body: @cloud_response.body, status: @cloud_response.code, content_type: 'application/json'
     rescue RestClient::Exceptions::Timeout => e
       response_obj = e.response.presence || e.exception
+      logger.warn("Public cloud request timed out for #{path_to_forward}: #{response_obj}")
       render json: { error: response_obj.to_s }, status: :gateway_timeout
     rescue RestClient::ExceptionWithResponse => e
       response_obj = e.response.presence || e.exception
       code = response_obj.try(:code) || response_obj.try(:http_code) || 502
+      logger.warn("Public cloud request failed for #{path_to_forward} with status #{code}: #{response_obj}")
       render json: { error: response_obj.to_s }, status: code
     rescue StandardError => e
       logger.warn("Public cloud request failed: #{e}")
