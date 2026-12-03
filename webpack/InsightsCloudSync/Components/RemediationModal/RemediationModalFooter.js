@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { Button } from '@patternfly/react-core';
 import { translate as __ } from 'foremanReact/common/I18n';
-import { useBulkSelect } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import { useBulkSelect } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import {
   JOB_INVOCATION_PATH,
   FORM_SUBMIT_DELAY_MS,

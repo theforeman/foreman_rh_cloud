@@ -12,8 +12,9 @@ import PropTypes from 'prop-types';
 import { translate as __ } from 'foremanReact/common/I18n';
 import InsightsLabel from '../../../InsightsCloudSync/Components/InsightsTable/InsightsLabel';
 
-const ListItem = ({ title, totalRisk, resultsUrl, solutionUrl }) => {
+const ListItem = ({ id, title, totalRisk, resultsUrl, solutionUrl }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const toggleId = `insights-hit-${id}-toggle`;
 
   const knowledgebaseLink = solutionUrl && (
     <p>
@@ -33,10 +34,10 @@ const ListItem = ({ title, totalRisk, resultsUrl, solutionUrl }) => {
   );
 
   return (
-    <AccordionItem>
+    <AccordionItem isExpanded={isExpanded}>
       <AccordionToggle
+        id={toggleId}
         onClick={() => setIsExpanded(currentValue => !currentValue)}
-        isExpanded={isExpanded}
       >
         <Flex
           alignItems={{ default: 'alignItemsCenter' }}
@@ -51,7 +52,7 @@ const ListItem = ({ title, totalRisk, resultsUrl, solutionUrl }) => {
           </FlexItem>
         </Flex>
       </AccordionToggle>
-      <AccordionContent isHidden={!isExpanded}>
+      <AccordionContent aria-labelledby={toggleId}>
         {isExpanded && (
           <>
             <p>{title}</p>
@@ -65,6 +66,7 @@ const ListItem = ({ title, totalRisk, resultsUrl, solutionUrl }) => {
 };
 
 ListItem.propTypes = {
+  id: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   title: PropTypes.string.isRequired,
   totalRisk: PropTypes.number.isRequired,
   resultsUrl: PropTypes.string,
@@ -72,6 +74,7 @@ ListItem.propTypes = {
 };
 
 ListItem.defaultProps = {
+  id: 'recommendation',
   resultsUrl: '',
   solutionUrl: '',
 };

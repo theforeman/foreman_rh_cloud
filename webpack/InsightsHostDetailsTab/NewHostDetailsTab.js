@@ -4,13 +4,15 @@ import { useDispatch, useSelector } from 'react-redux';
 import SearchBar from 'foremanReact/components/SearchBar';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { ScalprumComponent, ScalprumProvider } from '@scalprum/react-core';
-import { Grid, GridItem } from '@patternfly/react-core';
 import {
   Dropdown,
   DropdownItem,
-  KebabToggle,
-} from '@patternfly/react-core/deprecated';
-import { ExternalLinkAltIcon } from '@patternfly/react-icons';
+  DropdownList,
+  Grid,
+  GridItem,
+  MenuToggle,
+} from '@patternfly/react-core';
+import { EllipsisVIcon } from '@patternfly/react-icons';
 import InsightsTable from '../InsightsCloudSync/Components/InsightsTable';
 import RemediationModal from '../InsightsCloudSync/Components/RemediationModal';
 import Pagination from '../InsightsCloudSync/Components/InsightsTable/Pagination';
@@ -62,24 +64,26 @@ const NewHostDetailsTab = ({ hostName, router }) => {
   };
 
   const dropdownItems = [
-    <DropdownItem key="insights-link" ouiaId="insights-link">
-      <a onClick={onSatInsightsClick}>{__('Go to Foreman Insights page')}</a>
+    <DropdownItem
+      key="insights-link"
+      ouiaId="insights-link"
+      onClick={onSatInsightsClick}
+    >
+      {__('Go to Foreman Insights page')}
     </DropdownItem>,
   ];
 
   if (hits.length && !isIop) {
     const { host_uuid: uuid } = hits[0];
     dropdownItems.push(
-      <DropdownItem key="insights-advisor-link" ouiaId="insights-advisor-link">
-        <a
-          href={redHatAdvisorSystems(uuid)}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {__('View in Red Hat Insights')}
-          {'  '}
-          <ExternalLinkAltIcon />
-        </a>
+      <DropdownItem
+        key="insights-advisor-link"
+        ouiaId="insights-advisor-link"
+        to={redHatAdvisorSystems(uuid)}
+        isExternalLink
+        rel="noopener noreferrer"
+      >
+        {__('View in Red Hat Insights')}
       </DropdownItem>
     );
   }
@@ -98,16 +102,24 @@ const NewHostDetailsTab = ({ hostName, router }) => {
         <Dropdown
           className="insights-dropdown"
           ouiaId="insights-dropdown"
-          onSelect={() => setIsDropdownOpen(false)}
-          toggle={
-            <KebabToggle
-              onToggle={(_event, isOpen) => setIsDropdownOpen(isOpen)}
-            />
-          }
           isOpen={isDropdownOpen}
-          isPlain
-          dropdownItems={dropdownItems}
-        />
+          onSelect={() => setIsDropdownOpen(false)}
+          onOpenChange={setIsDropdownOpen}
+          popperProps={{ position: 'right' }}
+          toggle={toggleRef => (
+            <MenuToggle
+              ref={toggleRef}
+              variant="plain"
+              aria-label={__('Insights actions')}
+              icon={<EllipsisVIcon />}
+              onClick={() => setIsDropdownOpen(prev => !prev)}
+              isExpanded={isDropdownOpen}
+              ouiaId="insights-dropdown-toggle"
+            />
+          )}
+        >
+          <DropdownList>{dropdownItems}</DropdownList>
+        </Dropdown>
       </GridItem>
       <GridItem span={3}>
         <Pagination ouiaId="insights-pagination" variant="top" isCompact />

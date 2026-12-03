@@ -1,13 +1,13 @@
 #inventory_filter_form {
-  .pf-v5-c-form__group {
+  .pf-v6-c-form__group {
     margin-bottom: 0;
   }
 
-  .pf-v5-c-input-group {
+  .pf-v6-c-input-group {
     width: 100%;
     position: relative;
 
-    .pf-v5-c-input-group__item {
+    .pf-v6-c-input-group__item {
       &:last-child {
         position: absolute;
         right: 0;
@@ -17,7 +17,7 @@
         align-items: center;
         pointer-events: auto;
 
-        .pf-v5-c-button {
+        .pf-v6-c-button {
           margin-right: 8px;
         }
       }
@@ -25,7 +25,7 @@
       &:first-child {
         flex: 1;
 
-        .pf-v5-c-form-control {
+        .pf-v6-c-form-control {
           padding-right: 40px;
         }
       }

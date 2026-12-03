@@ -7,7 +7,7 @@ import {
   DropdownList,
   MenuToggle,
 } from '@patternfly/react-core';
-import { EllipsisVIcon, ExternalLinkAltIcon } from '@patternfly/react-icons';
+import { EllipsisVIcon } from '@patternfly/react-icons';
 import { redHatAdvisorSystems } from '../InsightsCloudSyncHelpers';
 import { useIopConfig } from '../../common/Hooks/ConfigHooks';
 
@@ -28,16 +28,11 @@ const ToolbarDropdown = ({ onRecommendationSync }) => {
     <DropdownItem
       key="cloud-advisor-systems-link"
       ouiaId="cloud-advisor-systems-link"
+      to={redHatAdvisorSystems()}
+      isExternalLink
+      rel="noopener noreferrer"
     >
-      <a
-        href={redHatAdvisorSystems()}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {__('View in Red Hat Insights')}
-        {'  '}
-        <ExternalLinkAltIcon />
-      </a>
+      {__('View in Red Hat Insights')}
     </DropdownItem>,
   ];
   return (
@@ -53,10 +48,9 @@ const ToolbarDropdown = ({ onRecommendationSync }) => {
           aria-label={__('Recommendations actions')}
           onClick={() => setIsDropdownOpen(prev => !prev)}
           isExpanded={isDropdownOpen}
+          icon={<EllipsisVIcon />}
           ouiaId="recommendations-dropdown-toggle"
-        >
-          <EllipsisVIcon />
-        </MenuToggle>
+        />
       )}
       isOpen={isDropdownOpen}
       shouldFocusToggleOnSelect

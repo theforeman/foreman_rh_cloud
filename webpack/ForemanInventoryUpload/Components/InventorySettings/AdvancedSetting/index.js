@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { useSelector, useDispatch } from 'react-redux';
 import { selectSettings } from '../InventorySettingsSelectors';
 import { handleToggle } from './AdvancedSettingActions';
-import SwitcherPF4 from '../../../../common/Switcher/SwitcherPF4';
+import SwitcherPF from '../../../../common/Switcher/SwitcherPF';
 
 const AdvancedSetting = ({ setting, settingsDict, isLocked, lockedValue }) => {
   const settingValue = useSelector(store => selectSettings(store)[setting]);
@@ -11,7 +11,7 @@ const AdvancedSetting = ({ setting, settingsDict, isLocked, lockedValue }) => {
   const onToggle = () =>
     dispatch(handleToggle(settingsDict[setting].name, settingValue));
   return (
-    <SwitcherPF4
+    <SwitcherPF
       id={settingsDict[setting].name}
       label={settingsDict[setting].label}
       tooltip={settingsDict[setting].tooltip}
