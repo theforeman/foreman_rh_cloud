@@ -8,11 +8,11 @@
   }
 
   .account-list {
-    .pf-v5-c-accordion__toggle {
+    .pf-v6-c-accordion__toggle {
       margin-top: 10px;
     }
 
-    .pf-v5-c-accordion__toggle-text {
+    .pf-v6-c-accordion__toggle-text {
       font-size: 16px;
       display: flex;
       justify-content: space-between;
@@ -21,7 +21,7 @@
       .account-icon {
         margin-right: 5px;
 
-        .pf-v5-c-label__icon {
+        .pf-v6-c-label__icon {
           margin: 0;
         }
       }

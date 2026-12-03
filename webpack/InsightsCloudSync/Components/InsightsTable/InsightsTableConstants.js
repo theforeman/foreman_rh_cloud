@@ -1,7 +1,7 @@
 /* eslint-disable camelcase */
 import React from 'react';
 import { DropdownItem } from '@patternfly/react-core';
-import { AnsibeTowerIcon, ExternalLinkAltIcon } from '@patternfly/react-icons';
+import { AnsibeTowerIcon } from '@patternfly/react-icons';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { foremanUrl } from '../../../ForemanRhCloudHelpers';
 import DropdownToggle from '../../../common/DropdownToggle';
@@ -31,19 +31,27 @@ export const actionsFormatter = rowData => {
   recommendationUrl &&
     !isLocalAdvisorEngine &&
     dropdownItems.push(
-      <DropdownItem key="recommendation-url" ouiaId="insights-dropdown-item-recommendation-url">
-        <a href={recommendationUrl} target="_blank" rel="noopener noreferrer">
-          {__('View in Red Hat Insights')} <ExternalLinkAltIcon />
-        </a>
+      <DropdownItem
+        key="recommendation-url"
+        ouiaId="insights-dropdown-item-recommendation-url"
+        to={recommendationUrl}
+        isExternalLink
+        rel="noopener noreferrer"
+      >
+        {__('View in Red Hat Insights')}
       </DropdownItem>
     );
 
   accessRHUrl &&
     dropdownItems.push(
-      <DropdownItem key="access-url" ouiaId="insights-dropdown-item-knowledgebase">
-        <a href={accessRHUrl} target="_blank" rel="noopener noreferrer">
-          {__('Knowledgebase article')} <ExternalLinkAltIcon />
-        </a>
+      <DropdownItem
+        key="access-url"
+        ouiaId="insights-dropdown-item-knowledgebase"
+        to={accessRHUrl}
+        isExternalLink
+        rel="noopener noreferrer"
+      >
+        {__('Knowledgebase article')}
       </DropdownItem>
     );
 

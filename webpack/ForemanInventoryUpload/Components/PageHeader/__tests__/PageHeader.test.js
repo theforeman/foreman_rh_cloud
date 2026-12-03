@@ -121,8 +121,7 @@ describe('PageHeader', () => {
         },
       });
 
-      const grid = container.querySelector('.pf-v5-l-grid');
-      expect(grid).toBeTruthy();
+      expect(container.querySelector('.inventory-upload-header')).toBeTruthy();
 
       expect(screen.getByTestId('inventory-filter')).toBeTruthy();
       expect(screen.getByTestId('toolbar-buttons')).toBeTruthy();

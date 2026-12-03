@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
 import PropTypes from 'prop-types';
 import {
-  Text,
-  TextVariants,
+  Content,
+  ContentVariants,
   Popover,
   Button,
   FormGroup,
@@ -60,11 +60,13 @@ const InventoryAutoUploadSwitcher = ({
               position="right"
             >
               <Button
+                icon={<CaretRightIcon />}
+                iconPosition="end"
                 ouiaId="button-advanced-settings"
                 variant="secondary"
                 style={{ fontSize: 'small', marginTop: '-4px' }}
               >
-                {__('Show Advanced Settings')} <CaretRightIcon />
+                {__('Show Advanced Settings')}
               </Button>
             </Popover>
           </GridItem>
@@ -72,11 +74,11 @@ const InventoryAutoUploadSwitcher = ({
         <br />
         <Grid>
           <GridItem span={12}>
-            <Text component={TextVariants.p} ouiaId="text-more-details">
+            <Content component={ContentVariants.p} ouiaId="text-more-details">
               <InfoAltIcon /> {__('More details can be found in')}{' '}
-              <Text
+              <Content
                 ouiaId="text-details-link"
-                component={TextVariants.a}
+                component={ContentVariants.a}
                 href={foremanUrl('/foreman_rh_cloud/inventory_upload')}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -86,8 +88,8 @@ const InventoryAutoUploadSwitcher = ({
                   {' > '}
                   {__('Inventory Upload')}
                 </strong>
-              </Text>
-            </Text>
+              </Content>
+            </Content>
           </GridItem>
         </Grid>
       </Grid>
