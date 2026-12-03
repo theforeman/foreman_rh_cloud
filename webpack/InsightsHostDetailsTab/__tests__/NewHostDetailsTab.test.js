@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
@@ -249,6 +249,35 @@ describe('NewHostDetailsTab', () => {
       );
 
       expect(mockHistoryReplace).not.toHaveBeenCalled();
+    });
+
+    it('opens the insights actions menu and goes to the Insights page', async () => {
+      render(
+        <Provider store={store}>
+          <MemoryRouter>
+            <NewHostDetailsTab
+              hostName="test-host.example.com"
+              router={mockRouter}
+              response={defaultResponse}
+            />
+          </MemoryRouter>
+        </Provider>
+      );
+
+      await act(async () => {
+        fireEvent.click(
+          screen.getByRole('button', { name: 'Insights actions' })
+        );
+      });
+      await act(async () => {
+        fireEvent.click(
+          screen.getByRole('menuitem', { name: 'Go to Foreman Insights page' })
+        );
+      });
+
+      expect(mockRouter.push).toHaveBeenCalledWith({
+        pathname: '/foreman_rh_cloud/insights_cloud',
+      });
     });
 
     it('should not redirect when host data is not yet loaded', () => {

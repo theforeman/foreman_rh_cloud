@@ -1,15 +1,15 @@
 .rh-cloud-recommendations-table {
-  .pf-v5-c-table__check {
+  .pf-v6-c-table__check {
     input:disabled {
       display: none;
     }
   }
 
-  tbody .pf-v5-c-table__check {
+  tbody .pf-v6-c-table__check {
     vertical-align: middle;
   }
 
-  thead .pf-v5-c-table__check label {
+  thead .pf-v6-c-table__check label {
     position: relative;
     top: 2px;
   }

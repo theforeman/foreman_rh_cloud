@@ -43,13 +43,12 @@ const InventoryFilter = ({
           </InputGroupItem>
           <InputGroupItem>
             <Button
+              icon={<TimesIcon />}
               ouiaId="inventory-filter-clear-button"
               variant="plain"
               aria-label={__('Clear')}
               onClick={handleFilterClear}
-            >
-              <TimesIcon />
-            </Button>
+            />
           </InputGroupItem>
         </InputGroup>
       </FormGroup>

@@ -3,13 +3,20 @@ import React, { useEffect } from 'react';
 import Immutable from 'seamless-immutable';
 import PropTypes from 'prop-types';
 import { Table, Tbody, Td, Th, Thead, Tr } from '@patternfly/react-table';
-import { Modal, ModalVariant, Button } from '@patternfly/react-core';
+import {
+  Button,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  ModalVariant,
+} from '@patternfly/react-core';
 import { isEmpty, noop } from 'lodash';
 import { STATUS } from 'foremanReact/constants';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { columns } from './RemediationTableConstants';
 import { modifyRows } from './RemediationHelpers';
-import ModalFooter from './RemediationModalFooter';
+import RemediationModalFooter from './RemediationModalFooter';
 import TableEmptyState from '../../../common/table/EmptyState';
 import './RemediationModal.scss';
 import { useIopConfig } from '../../../common/Hooks/ConfigHooks';
@@ -111,52 +118,58 @@ const RemediationModal = ({
         ouiaId="remediation-modal"
         appendTo={document.body}
         variant={ModalVariant.large}
-        title={__('Remediation summary')}
         isOpen={open}
         onClose={toggleModal}
-        footer={
-          <ModalFooter
+        aria-labelledby="remediation-modal-title"
+      >
+        <ModalHeader
+          title={__('Remediation summary')}
+          labelId="remediation-modal-title"
+        />
+        <ModalBody>
+          <Table
+            className="remediations-table"
+            ouiaId="remediations-table"
+            aria-label="remediations Table"
+          >
+            <Thead>
+              <Tr ouiaId="remediations-table-head-row">
+                {columns.map(column => (
+                  <Th key={column.id} width={column.width}>
+                    {column.title}
+                  </Th>
+                ))}
+              </Tr>
+            </Thead>
+            <Tbody>
+              {rows.map(row => (
+                <Tr key={row.id} ouiaId={`remediations-row-${row.id}`}>
+                  {columns.map(column => {
+                    const value = row[column.id];
+                    return (
+                      <Td key={`${row.id}-${column.id}`}>
+                        {column.formatter ? column.formatter(value) : value}
+                      </Td>
+                    );
+                  })}
+                </Tr>
+              ))}
+            </Tbody>
+          </Table>
+          <TableEmptyState
+            status={status}
+            error={error}
+            rowsLength={rows.length}
+          />
+        </ModalBody>
+        <ModalFooter>
+          <RemediationModalFooter
             toggleModal={toggleModal}
             resolutions={resolutions}
             hostsIds={hostsIds}
             isIop={isIop}
           />
-        }
-      >
-        <Table
-          className="remediations-table"
-          ouiaId="remediations-table"
-          aria-label="remediations Table"
-        >
-          <Thead>
-            <Tr ouiaId="remediations-table-head-row">
-              {columns.map(column => (
-                <Th key={column.id} width={column.width}>
-                  {column.title}
-                </Th>
-              ))}
-            </Tr>
-          </Thead>
-          <Tbody>
-            {rows.map(row => (
-              <Tr key={row.id} ouiaId={`remediations-row-${row.id}`}>
-                {columns.map(column => {
-                  const value = row[column.id];
-                  return (
-                    <Td key={`${row.id}-${column.id}`}>
-                      {column.formatter ? column.formatter(value) : value}
-                    </Td>
-                  );
-                })}
-              </Tr>
-            ))}
-          </Tbody>
-        </Table>
-        <TableEmptyState
-          status={status}
-          error={error}
-          rowsLength={rows.length}
-        />
+        </ModalFooter>
       </Modal>
     </React.Fragment>
   );

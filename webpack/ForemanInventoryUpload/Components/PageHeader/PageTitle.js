@@ -59,10 +59,9 @@ const PageTitle = () => {
               variant="plain"
               onClick={() => setIsDropdownOpen(prev => !prev)}
               isExpanded={isDropdownOpen}
+              icon={<EllipsisVIcon />}
               ouiaId="title-dropdown-toggle"
-            >
-              <EllipsisVIcon />
-            </MenuToggle>
+            />
           )}
         >
           <DropdownList>
