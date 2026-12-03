@@ -7,20 +7,18 @@ import {
   Card,
   CardTitle,
   CardBody,
-  Modal,
-  ModalVariant,
   Spinner,
-  Text,
+  Content,
   Icon,
+  Modal,
+  ModalBody,
+  ModalHeader,
+  ModalVariant,
 } from '@patternfly/react-core';
 import {
   CheckCircleIcon,
   ExclamationCircleIcon,
 } from '@patternfly/react-icons';
-import {
-  global_danger_color_200 as dangerColor,
-  global_success_color_100 as successColor,
-} from '@patternfly/react-tokens';
 import { get } from 'foremanReact/redux/API';
 import { translate as __, sprintf } from 'foremanReact/common/I18n';
 import { STATUS } from 'foremanReact/constants';
@@ -64,47 +62,57 @@ const CloudPingModal = ({ title, isOpen, toggle }) => {
         ouiaId="cloud-ping-modal"
         appendTo={document.getElementsByClassName('react-container')[0]}
         variant={ModalVariant.large}
-        title={title}
         isOpen={isOpen}
         onClose={toggle}
+        aria-labelledby="cloud-ping-modal-title"
       >
-        <Card className="certs-status" ouiaId="card-org-status">
-          <CardTitle>{__('Organization status')}</CardTitle>
-          <CardBody>
-            <Text ouiaId="text-description">
-              {__('Displays manifest statuses per accessible organizations.')}
-            </Text>
-            {isPending ? (
-              <Spinner size="xl" />
-            ) : (
-              <>
-                <Text className="pull-right" ouiaId="text-org-count">
-                  {sprintf(__('%s organizations'), certAuths.length)}
-                </Text>
-                <Table
-                  aria-label="Organization status"
-                  ouiaId="simple-table"
-                  variant="compact"
-                  borders={false}
-                >
-                  <Tbody>
-                    {certAuths.map((cert, idx) => (
-                      <Tr
-                        key={cert.org_name || idx}
-                        ouiaId={`org-status-row-${idx}`}
-                      >
-                        <Td dataLabel={__('Organization')}>
-                          <StatusIcon isPending={isPending} authStatus={cert} />{' '}
-                          {cert.org_name} {cert.error}
-                        </Td>
-                      </Tr>
-                    ))}
-                  </Tbody>
-                </Table>
-              </>
-            )}
-          </CardBody>
-        </Card>
+        <ModalHeader title={title} labelId="cloud-ping-modal-title" />
+        <ModalBody>
+          <Card className="certs-status" ouiaId="card-org-status">
+            <CardTitle>{__('Organization status')}</CardTitle>
+            <CardBody>
+              <Content component="p" ouiaId="text-description">
+                {__('Displays manifest statuses per accessible organizations.')}
+              </Content>
+              {isPending ? (
+                <Spinner size="xl" />
+              ) : (
+                <>
+                  <Content
+                    component="p"
+                    className="pull-right"
+                    ouiaId="text-org-count"
+                  >
+                    {sprintf(__('%s organizations'), certAuths.length)}
+                  </Content>
+                  <Table
+                    aria-label="Organization status"
+                    ouiaId="simple-table"
+                    variant="compact"
+                    borders={false}
+                  >
+                    <Tbody>
+                      {certAuths.map((cert, idx) => (
+                        <Tr
+                          key={cert.org_name || idx}
+                          ouiaId={`org-status-row-${idx}`}
+                        >
+                          <Td dataLabel={__('Organization')}>
+                            <StatusIcon
+                              isPending={isPending}
+                              authStatus={cert}
+                            />{' '}
+                            {cert.org_name} {cert.error}
+                          </Td>
+                        </Tr>
+                      ))}
+                    </Tbody>
+                  </Table>
+                </>
+              )}
+            </CardBody>
+          </Card>
+        </ModalBody>
       </Modal>
     </>
   );
@@ -114,13 +122,13 @@ const StatusIcon = ({ isPending, authStatus }) => {
   if (isPending) return <Spinner size="sm" />;
   if (authStatus.success)
     return (
-      <Icon color={successColor.value}>
+      <Icon status="success">
         <CheckCircleIcon />
       </Icon>
     );
   if (authStatus.error)
     return (
-      <Icon color={dangerColor.value}>
+      <Icon status="danger">
         <ExclamationCircleIcon />
       </Icon>
     );

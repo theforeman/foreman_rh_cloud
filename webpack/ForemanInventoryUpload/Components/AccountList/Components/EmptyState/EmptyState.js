@@ -1,8 +1,6 @@
 import React from 'react';
 import {
   EmptyState,
-  EmptyStateHeader,
-  EmptyStateIcon,
   EmptyStateBody,
   EmptyStateVariant,
   Spinner,
@@ -11,12 +9,12 @@ import { translate as __ } from 'foremanReact/common/I18n';
 import './emptyState.scss';
 
 const inventoryEmptyState = () => (
-  <EmptyState variant={EmptyStateVariant.lg}>
-    <EmptyStateIcon icon={Spinner} />
-    <EmptyStateHeader
-      titleText={<>{__('Fetching data about your accounts')}</>}
-      headingLevel="h2"
-    />
+  <EmptyState
+    headingLevel="h2"
+    icon={Spinner}
+    titleText={__('Fetching data about your accounts')}
+    variant={EmptyStateVariant.lg}
+  >
     <EmptyStateBody>{__('Loading...')}</EmptyStateBody>
   </EmptyState>
 );

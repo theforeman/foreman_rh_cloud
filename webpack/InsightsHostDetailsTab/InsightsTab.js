@@ -51,6 +51,7 @@ const InsightsHostDetailsTab = ({ fetchHits, hostID, hits }) => {
                 }) => (
                   <ListItem
                     key={id}
+                    id={id}
                     title={title}
                     totalRisk={totalRisk}
                     resultsUrl={resultsUrl}

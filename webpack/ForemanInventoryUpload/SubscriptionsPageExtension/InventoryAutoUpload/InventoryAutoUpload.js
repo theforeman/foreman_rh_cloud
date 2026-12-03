@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
 import PropTypes from 'prop-types';
 import {
-  Text,
-  TextVariants,
+  Content,
+  ContentVariants,
   Popover,
   Button,
   FormGroup,
@@ -14,7 +14,7 @@ import { InfoAltIcon, CaretRightIcon } from '@patternfly/react-icons';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { foremanUrl } from '../../../ForemanRhCloudHelpers';
 import { useIopConfig } from '../../../common/Hooks/ConfigHooks';
-import SwitcherPF4 from '../../../common/Switcher/SwitcherPF4';
+import SwitcherPF from '../../../common/Switcher/SwitcherPF';
 import { settingsDict } from '../../Components/InventorySettings/AdvancedSetting/AdvancedSettingsConstants';
 import InventorySettings from '../../Components/InventorySettings/InventorySettings';
 
@@ -41,7 +41,7 @@ const InventoryAutoUploadSwitcher = ({
         <hr />
         <Grid hasGutter>
           <GridItem span={7}>
-            <SwitcherPF4
+            <SwitcherPF
               id="auto-upload"
               label={__('Inventory Auto Upload')}
               tooltip={__(
@@ -60,11 +60,13 @@ const InventoryAutoUploadSwitcher = ({
               position="right"
             >
               <Button
+                icon={<CaretRightIcon />}
+                iconPosition="end"
                 ouiaId="button-advanced-settings"
                 variant="secondary"
                 style={{ fontSize: 'small', marginTop: '-4px' }}
               >
-                {__('Show Advanced Settings')} <CaretRightIcon />
+                {__('Show Advanced Settings')}
               </Button>
             </Popover>
           </GridItem>
@@ -72,11 +74,11 @@ const InventoryAutoUploadSwitcher = ({
         <br />
         <Grid>
           <GridItem span={12}>
-            <Text component={TextVariants.p} ouiaId="text-more-details">
+            <Content component={ContentVariants.p} ouiaId="text-more-details">
               <InfoAltIcon /> {__('More details can be found in')}{' '}
-              <Text
+              <Content
                 ouiaId="text-details-link"
-                component={TextVariants.a}
+                component={ContentVariants.a}
                 href={foremanUrl('/foreman_rh_cloud/inventory_upload')}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -86,8 +88,8 @@ const InventoryAutoUploadSwitcher = ({
                   {' > '}
                   {__('Inventory Upload')}
                 </strong>
-              </Text>
-            </Text>
+              </Content>
+            </Content>
           </GridItem>
         </Grid>
       </Grid>

@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { Button, Popover } from '@patternfly/react-core';
 import { HelpIcon } from '@patternfly/react-icons';
+import { translate as __ } from 'foremanReact/common/I18n';
 
 export const HelpLabel = ({ text, id, className }) => {
   if (!text) return null;
@@ -9,12 +10,12 @@ export const HelpLabel = ({ text, id, className }) => {
   return (
     <Popover id={`${id}-help`} bodyContent={text} aria-label="help-text">
       <Button
+        icon={<HelpIcon />}
         variant="plain"
+        aria-label={__('Help')}
         ouiaId={`help-button-${id}`}
         className={className}
-      >
-        <HelpIcon />
-      </Button>
+      />
     </Popover>
   );
 };

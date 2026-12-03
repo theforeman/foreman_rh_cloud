@@ -1,12 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import {
-  EmptyState,
-  EmptyStateIcon,
-  Spinner,
-  EmptyStateVariant,
-  EmptyStateHeader,
-} from '@patternfly/react-core';
+import { EmptyState, EmptyStateVariant, Spinner } from '@patternfly/react-core';
 import { ExclamationCircleIcon, CheckIcon } from '@patternfly/react-icons';
 
 import { STATUS } from 'foremanReact/constants';
@@ -16,41 +10,36 @@ const TableEmptyState = ({ status, error, rowsLength }) => {
   switch (status) {
     case STATUS.PENDING:
       return (
-        <EmptyState variant={EmptyStateVariant.sm}>
-          <EmptyStateHeader
-            titleText={<>{__('Loading')}</>}
-            icon={<EmptyStateIcon icon={Spinner} />}
-            headingLevel="h2"
-          />
-        </EmptyState>
+        <EmptyState
+          headingLevel="h2"
+          icon={Spinner}
+          titleText={__('Loading')}
+          variant={EmptyStateVariant.sm}
+        />
       );
     case STATUS.ERROR:
       return (
-        <EmptyState variant={EmptyStateVariant.sm}>
-          <EmptyStateHeader
-            titleText={
-              <>
-                {sprintf(
-                  __('The server returned the following error: %s'),
-                  error
-                )}
-              </>
-            }
-            icon={<EmptyStateIcon icon={ExclamationCircleIcon} />}
-            headingLevel="h2"
-          />
-        </EmptyState>
+        <EmptyState
+          headingLevel="h2"
+          icon={ExclamationCircleIcon}
+          status="danger"
+          titleText={sprintf(
+            __('The server returned the following error: %s'),
+            error
+          )}
+          variant={EmptyStateVariant.sm}
+        />
       );
     case STATUS.RESOLVED:
       if (rowsLength > 0) return null;
       return (
-        <EmptyState variant={EmptyStateVariant.lg}>
-          <EmptyStateHeader
-            titleText={<>{__('There are no recommendations for your hosts')}</>}
-            icon={<EmptyStateIcon icon={CheckIcon} />}
-            headingLevel="h2"
-          />
-        </EmptyState>
+        <EmptyState
+          headingLevel="h2"
+          icon={CheckIcon}
+          status="success"
+          titleText={__('There are no recommendations for your hosts')}
+          variant={EmptyStateVariant.lg}
+        />
       );
     default:
       return null;
