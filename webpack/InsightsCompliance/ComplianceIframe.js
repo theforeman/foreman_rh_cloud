@@ -9,6 +9,7 @@ import {
 import {
   IOP_COMPLIANCE_NAVIGATE,
   IOP_COMPLIANCE_READY,
+  IOP_COMPLIANCE_TITLE,
 } from './complianceIframeConstants';
 
 import './ComplianceIframe.scss';
@@ -22,6 +23,7 @@ const ComplianceIframe = ({ appName }) => (
     defaultAppRoute="reports"
     readyMessageType={IOP_COMPLIANCE_READY}
     navigateMessageType={IOP_COMPLIANCE_NAVIGATE}
+    titleMessageType={IOP_COMPLIANCE_TITLE}
     className="rh-cloud-insights-compliance-iframe"
     testId="compliance-iframe"
   />
