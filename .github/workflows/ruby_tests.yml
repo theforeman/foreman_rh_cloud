@@ -24,8 +24,11 @@ jobs:
       fail-fast: false
       matrix:
         foreman:
-          - develop
+          # Temporary: Foreman core PF6 WIP branch until #11422 lands on develop
+          - pf6-a
     uses: theforeman/actions/.github/workflows/foreman_plugin.yml@v1
     with:
       plugin: foreman_rh_cloud
+      # Temporary: run against the Foreman core PF6 WIP branch until #11422 lands on develop
+      foreman_repository: MariaAga/foreman
       foreman_version: ${{ matrix.foreman }}
