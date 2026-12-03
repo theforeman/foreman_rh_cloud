@@ -13,7 +13,7 @@ describe('SwitcherPF4', () => {
 
   it('renders the switch', () => {
     render(<SwitcherPF4 {...buildProps()} />);
-    expect(screen.getByRole('checkbox')).toBeTruthy();
+    expect(screen.getByRole('switch')).toBeTruthy();
   });
 
   it('renders the label text', () => {
@@ -23,23 +23,23 @@ describe('SwitcherPF4', () => {
 
   it('is checked by default', () => {
     render(<SwitcherPF4 {...buildProps()} />);
-    expect(screen.getByRole('checkbox').checked).toBe(true);
+    expect(screen.getByRole('switch').checked).toBe(true);
   });
 
   it('respects isChecked prop', () => {
     render(<SwitcherPF4 {...buildProps({ isChecked: false })} />);
-    expect(screen.getByRole('checkbox').checked).toBe(false);
+    expect(screen.getByRole('switch').checked).toBe(false);
   });
 
   it('respects isDisabled prop', () => {
     render(<SwitcherPF4 {...buildProps({ isDisabled: true })} />);
-    expect(screen.getByRole('checkbox').disabled).toBe(true);
+    expect(screen.getByRole('switch').disabled).toBe(true);
   });
 
   it('calls onChange when toggled', () => {
     const onChange = jest.fn();
     render(<SwitcherPF4 {...buildProps({ onChange })} />);
-    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('switch'));
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 });
