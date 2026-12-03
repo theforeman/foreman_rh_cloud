@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route } from 'react-router-dom';
 import IopAppIframe from '../IopAppIframe';
 
@@ -44,8 +44,11 @@ const defaultProps = {
 };
 
 describe('IopAppIframe', () => {
+  const originalTitle = document.title;
+
   beforeEach(() => {
     jest.clearAllMocks();
+    document.title = originalTitle;
   });
 
   it('posts chrome context derived from the Foreman pathname', () => {
@@ -88,5 +91,63 @@ describe('IopAppIframe', () => {
     );
 
     expect(mockHistoryPush).toHaveBeenCalledWith(`${routePrefix}/cves/cve-1`);
+  });
+
+  it('sets the browser title from a TITLE message sent by the iframe', async () => {
+    const { getByTestId } = render(
+      <MemoryRouter initialEntries={[`${routePrefix}/dashboard`]}>
+        <Route path="*">
+          <IopAppIframe
+            {...defaultProps}
+            iframeSrc={`${window.location.origin}/assets/apps/example/index.html`}
+            titleMessageType="IOP_EXAMPLE_TITLE"
+          />
+        </Route>
+      </MemoryRouter>
+    );
+    const iframe = getByTestId('example-iframe');
+
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin: window.location.origin,
+          source: iframe.contentWindow,
+          data: {
+            type: 'IOP_EXAMPLE_TITLE',
+            payload: { title: 'Reports' },
+          },
+        })
+      );
+    });
+
+    await waitFor(() => {
+      expect(document.title).toBe('Reports');
+    });
+  });
+
+  it('ignores a TITLE message that did not come from the iframe', () => {
+    render(
+      <MemoryRouter initialEntries={[`${routePrefix}/dashboard`]}>
+        <Route path="*">
+          <IopAppIframe
+            {...defaultProps}
+            titleMessageType="IOP_EXAMPLE_TITLE"
+          />
+        </Route>
+      </MemoryRouter>
+    );
+
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        origin: window.location.origin,
+        source: window,
+        data: {
+          type: 'IOP_EXAMPLE_TITLE',
+          payload: { title: 'Not from iframe' },
+        },
+      })
+    );
+
+    expect(document.title).not.toBe('Not from iframe');
   });
 });

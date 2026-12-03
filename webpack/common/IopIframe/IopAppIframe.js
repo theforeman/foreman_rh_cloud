@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { useHistory, useLocation } from 'react-router-dom';
 import { useInsightsPermissions } from '../Hooks/PermissionsHooks';
 import { useIopIframeChrome } from './useIopIframeChrome';
+import { useIopIframeDocumentTitle } from './useIopIframeDocumentTitle';
 import { useIopIframeNavigate } from './useIopIframeNavigate';
 
 /**
@@ -17,6 +18,7 @@ const IopAppIframe = ({
   defaultAppRoute,
   readyMessageType,
   navigateMessageType,
+  titleMessageType,
   className = '',
   testId = 'iop-app-iframe',
 }) => {
@@ -25,6 +27,10 @@ const IopAppIframe = ({
   const { pathname } = useLocation();
   const permissions = useInsightsPermissions();
   const appRoute = getAppRoute(pathname);
+  useIopIframeDocumentTitle({
+    iframeRef,
+    titleMessageType,
+  });
 
   const sendChromeContext = useIopIframeChrome({
     iframeRef,
@@ -62,11 +68,13 @@ IopAppIframe.propTypes = {
   defaultAppRoute: PropTypes.string.isRequired,
   readyMessageType: PropTypes.string.isRequired,
   navigateMessageType: PropTypes.string.isRequired,
+  titleMessageType: PropTypes.string,
   className: PropTypes.string,
   testId: PropTypes.string,
 };
 
 IopAppIframe.defaultProps = {
+  titleMessageType: null,
   className: '',
   testId: 'iop-app-iframe',
 };
