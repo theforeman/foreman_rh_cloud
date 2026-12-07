@@ -8,7 +8,7 @@ export const inventoryUrl = path =>
 export const getInventoryDocsUrl = () =>
   getDocsURL(
     'Administering_Project',
-    'configuring-foreman-server-for-cloud-connection'
+    'configure-foreman-for-insights-analytics'
   );
 
 export const getSubscriptionServiceDocsUrl = () =>

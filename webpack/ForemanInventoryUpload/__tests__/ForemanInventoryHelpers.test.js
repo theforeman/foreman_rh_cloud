@@ -14,7 +14,7 @@ describe('ForemanInventoryUpload helpers', () => {
       getInventoryDocsUrl();
       expect(getDocsURL).toHaveBeenCalledWith(
         'Administering_Project',
-        'configuring-foreman-server-for-cloud-connection'
+        'configure-foreman-for-insights-analytics'
       );
     });
   });
