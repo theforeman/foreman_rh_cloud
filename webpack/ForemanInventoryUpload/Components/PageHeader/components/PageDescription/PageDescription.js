@@ -66,8 +66,8 @@ export const PageDescription = () => {
             minimalDataCollectionSetting: (
               <a
                 href={getDocsURL(
-                  'Managing_Hosts',
-                  'setting-minimal-data-collection'
+                  'Administering_Project',
+                  'minimize-collected-data'
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
