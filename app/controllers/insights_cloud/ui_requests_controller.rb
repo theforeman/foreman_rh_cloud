@@ -79,7 +79,8 @@ module InsightsCloud
         message = e.message
         return render json: { message: message, error: message }, status: :forbidden
       rescue RestClient::Exceptions::Timeout => e
-        return render_cloud_error(e, :gateway_timeout)
+        response_obj = e.response.presence || e.exception
+        return render json: { message: response_obj.to_s, error: response_obj.to_s }, status: :gateway_timeout
       rescue RestClient::Unauthorized => e
         logger.warn("Forwarding request auth error: #{e}")
         message = 'Authentication to the Insights Service failed.'
