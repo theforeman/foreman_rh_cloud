@@ -30,10 +30,6 @@ Rails.application.routes.draw do
     match '/*path', constraints: { path: %r{api/[^\?]+} }, to: 'ui_requests#forward_request', via: :all
   end
 
-  # IoP API documentation (Swagger UI)
-  get '/apidoc/iop', to: 'insights_cloud/ui_requests#apidoc'
-  get '/apidoc/iop/:filename', to: 'insights_cloud/ui_requests#apidoc_asset', format: false
-
   namespace :foreman_rh_cloud do
     get 'inventory_upload', to: 'foreman_rh_cloud#inventory_upload'
     get 'recommendations', to: 'foreman_rh_cloud#recommendations'
