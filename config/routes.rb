@@ -25,10 +25,14 @@ Rails.application.routes.draw do
 
     post ':organization_id/parameter', to: 'settings#set_org_parameter', constraints: { organization_id: %r{[^\/]+} }
 
-    get 'api/vulnerability/v1/openapi.json', to: 'ui_requests#make_public'
-    get 'api/insights/v1/openapi.json', to: 'ui_requests#make_public'
+    get 'api/vulnerability/v1/openapi.json', to: 'ui_requests#forward_public_request'
+    get 'api/insights/v1/openapi.json', to: 'ui_requests#forward_public_request'
     match '/*path', constraints: { path: %r{api/[^\?]+} }, to: 'ui_requests#forward_request', via: :all
   end
+
+  # IoP API documentation (Swagger UI)
+  get '/apidoc/iop', to: 'insights_cloud/ui_requests#apidoc'
+  get '/apidoc/iop/:filename', to: 'insights_cloud/ui_requests#apidoc_asset', format: false
 
   namespace :foreman_rh_cloud do
     get 'inventory_upload', to: 'foreman_rh_cloud#inventory_upload'

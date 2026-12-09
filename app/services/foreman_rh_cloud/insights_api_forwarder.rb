@@ -366,12 +366,12 @@ module ForemanRhCloud
       execute_cloud_request(request_opts)
     end
 
-    def forward_public_request(original_request, path, organization)
+    def forward_public_request(original_request, path)
       request_opts = {
         method: original_request.method,
         url: "#{InsightsCloud.ui_base_url}/#{path}",
         headers: { user_agent: http_user_agent(original_request) },
-        organization: organization,
+        organization: nil,
       }
 
       execute_cloud_request(request_opts)

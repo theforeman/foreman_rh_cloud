@@ -9,7 +9,9 @@ class RhCloudPermissionsTest < ActiveSupport::TestCase
     [
       'insights_cloud/api/machine_telemetries/forward_request',
       'insights_cloud/api/machine_telemetries/branch_info',
-      'insights_cloud/ui_requests/make_public',
+      'insights_cloud/ui_requests/forward_public_request',
+      'insights_cloud/ui_requests/apidoc',
+      'insights_cloud/ui_requests/apidoc_asset',
     ],
     skip_patterns: [/^(?!foreman_inventory_upload|insights_cloud|.*rh_cloud).*/]
   ) # include only plugin paths
