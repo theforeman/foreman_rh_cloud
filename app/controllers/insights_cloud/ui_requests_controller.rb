@@ -18,6 +18,7 @@ module InsightsCloud
     # authorization framework, but skip_before_action is still needed
     # because require_login rejects unauthenticated requests before
     # permission checks run.
+    skip_before_action :session_expiry, :only => [:forward_public_request, :apidoc, :apidoc_asset]
     skip_before_action :require_login, :only => [:forward_public_request, :apidoc, :apidoc_asset]
     skip_before_action :authorize, :only => [:forward_public_request, :apidoc, :apidoc_asset]
     skip_before_action :check_user_enabled, :only => [:forward_public_request, :apidoc, :apidoc_asset]
