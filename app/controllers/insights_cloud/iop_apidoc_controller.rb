@@ -1,5 +1,8 @@
 module InsightsCloud
-  class IopApidocController < ActionController::Base
+  # These endpoints serve public API documentation that must be accessible
+  # without authentication. The ensure_iop_mode guard limits exposure to
+  # installations with an IoP Smart Proxy configured.
+  class IopApidocController < ActionController::Base # rubocop:disable Rails/ApplicationController
     before_action :ensure_iop_mode
 
     APIDOC_ALLOWED_ASSETS = %w[swagger-ui-bundle.js swagger-ui-standalone-preset.js swagger-ui.css].to_set.freeze
