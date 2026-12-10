@@ -36,6 +36,7 @@ module ForemanRhCloud
     initializer 'foreman_rh_cloud.iop_apidoc_routes' do |app|
       app.routes.prepend do
         get '/apidoc/iop', to: 'insights_cloud/iop_apidoc#apidoc'
+        get '/apidoc/iop/:filename', to: 'insights_cloud/iop_apidoc#apidoc_asset', constraints: { filename: %r{[^/]+} }
       end
     end
 

@@ -115,7 +115,7 @@ module ForemanRhCloud
         security_block :foreman_rh_cloud_public do
           permission(
             :view_iop_openapi_specs,
-            { 'insights_cloud/iop_apidoc': [:forward_public_request, :apidoc] },
+            { 'insights_cloud/iop_apidoc': [:forward_public_request, :apidoc, :apidoc_asset] },
             :public => true
           )
         end
