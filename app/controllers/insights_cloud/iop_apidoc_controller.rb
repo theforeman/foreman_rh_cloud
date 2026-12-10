@@ -5,18 +5,8 @@ module InsightsCloud
   class IopApidocController < ActionController::Base # rubocop:disable Rails/ApplicationController
     before_action :ensure_iop_mode
 
-    APIDOC_ALLOWED_ASSETS = %w[swagger-ui-bundle.js swagger-ui-standalone-preset.js swagger-ui.css].to_set.freeze
-
     def apidoc
       send_file apidoc_root.join('index.html'), type: 'text/html', disposition: 'inline'
-    end
-
-    def apidoc_asset
-      filename = params[:filename]
-      return head(:not_found) unless APIDOC_ALLOWED_ASSETS.include?(filename)
-      filepath = apidoc_root.join(filename)
-      return head(:not_found) unless filepath.exist?
-      send_file filepath
     end
 
     def forward_public_request

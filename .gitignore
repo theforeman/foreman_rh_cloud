@@ -17,6 +17,7 @@ Gemfile.lock
 *.gem
 .tags*
 .rubocop*--*
-public/
+public/*
+!public/apidoc/
 .claude
 .idea/
