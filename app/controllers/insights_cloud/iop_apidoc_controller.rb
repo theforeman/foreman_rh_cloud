@@ -14,8 +14,8 @@ module InsightsCloud
     def apidoc_asset
       filename = params[:filename]
       return head(:not_found) unless APIDOC_ALLOWED_ASSETS.include?(filename)
-      filepath = apidoc_root.join(filename)
-      return head(:not_found) unless filepath.exist?
+      filepath = swagger_ui_dist_path(filename)
+      return head(:not_found) unless filepath
       send_file filepath
     end
 
@@ -46,6 +46,16 @@ module InsightsCloud
 
     def apidoc_root
       @apidoc_root ||= ForemanRhCloud::Engine.root.join('app', 'views', 'apidoc', 'iop')
+    end
+
+    # Resolve a Swagger UI asset file, checking node_modules first (development),
+    # then falling back to the bundled copy in app/views (production RPM).
+    def swagger_ui_dist_path(filename)
+      node_path = Rails.root.join('node_modules', 'swagger-ui-dist', filename)
+      return node_path if node_path.exist?
+      bundled_path = apidoc_root.join(filename)
+      return bundled_path if bundled_path.exist?
+      nil
     end
 
     def render_cloud_error(exception, status)
