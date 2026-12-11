@@ -446,9 +446,11 @@ class UIRequestForwarderTest < ActiveSupport::TestCase
     { path: 'api/insights/v1/rule/test_rule/unack_hosts', permissions: { 'POST' => :edit_advisor } },
     # Advisor - catch-all (GET)
     { path: 'api/insights/v1/stats/systems', permissions: { 'GET' => :view_advisor } },
+    # Inventory system_profile - shared dependency (same permissions as hosts)
+    { path: 'api/inventory/v1/system_profile/operating_system', permissions: { 'GET' => [:view_advisor, :view_compliance, :view_vulnerability] } },
+    { path: 'api/inventory/v1/system_profile', permissions: { 'GET' => [:view_advisor, :view_compliance, :view_vulnerability] } },
     # Unmapped paths (no pattern matches at all)
     { path: 'api/unknown/endpoint', permissions: {} },
-    { path: 'api/inventory/v1/system_profile/operating_system', permissions: {} },
     { path: 'api/tasks/v1/some_task', permissions: {} },
     # Boundary: suffixed paths must not match anchored patterns (but still match the catch-all)
     { path: 'api/vulnerability/v1/status_extra', permissions: { 'GET' => :view_vulnerability } },

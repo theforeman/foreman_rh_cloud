@@ -12,6 +12,7 @@ module ForemanRhCloud
     # Foreman Permission   | Paths
     # ---------------------|--------------------------------------------------
     # view_compliance      | GET /api/inventory/v1/hosts(/*)
+    # view_compliance      | GET /api/inventory/v1/system_profile(/*)
     # view_compliance      | GET /api/compliance/v2/systems
     # view_compliance      | GET /api/compliance/v2/systems/{system_id}
     # view_compliance      | GET /api/compliance/v2/systems/os_versions
@@ -36,6 +37,7 @@ module ForemanRhCloud
     # edit_compliance      | DELETE /api/compliance/v2/reports/{report_id}
     #
     # view_vulnerability   | GET /api/inventory/v1/hosts(/*)
+    # view_vulnerability   | GET /api/inventory/v1/system_profile(/*)
     # view_vulnerability   | GET /api/vulnerability/v1/*
     #                      | POST /api/vulnerability/v1/vulnerabilities/cves
     # edit_vulnerability   | PATCH /api/vulnerability/v1/status
@@ -59,6 +61,15 @@ module ForemanRhCloud
       #                 - requires view_advisor, view_compliance, or view_vulnerability for GET
       {
         test: %r{^api/inventory/v1/hosts(/.*)?$},
+        tag_name: :tags,
+        permissions: {
+          'GET' => [:view_advisor, :view_compliance, :view_vulnerability],
+        },
+      },
+      # Inventory system_profile - shared dependency (e.g. OS version filter);
+      #                          - requires view_advisor, view_compliance, or view_vulnerability for GET
+      {
+        test: %r{^api/inventory/v1/system_profile(/.*)?$},
         tag_name: :tags,
         permissions: {
           'GET' => [:view_advisor, :view_compliance, :view_vulnerability],
