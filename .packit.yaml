@@ -18,7 +18,7 @@ upstream_tag_template: '{version}'
 actions:
   post-upstream-clone:
     - "wget https://raw.githubusercontent.com/theforeman/foreman-packaging/rpm/develop/packages/katello/rubygem-foreman_rh_cloud/rubygem-foreman_rh_cloud.spec -O rubygem-foreman_rh_cloud.spec"
-    - "npm install --no-save swagger-ui-dist@5"
+    - "npm install --no-save --legacy-peer-deps swagger-ui-dist@5"
     - "cp node_modules/swagger-ui-dist/swagger-ui-bundle.js app/views/apidoc/iop/"
     - "cp node_modules/swagger-ui-dist/swagger-ui-standalone-preset.js app/views/apidoc/iop/"
     - "cp node_modules/swagger-ui-dist/swagger-ui.css app/views/apidoc/iop/"
