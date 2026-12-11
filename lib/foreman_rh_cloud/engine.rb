@@ -31,6 +31,15 @@ module ForemanRhCloud
       end
     end
 
+    # Prepend apidoc routes so they take priority over Apipie's
+    # catch-all /apidoc/:version route.
+    initializer 'foreman_rh_cloud.iop_apidoc_routes' do |app|
+      app.routes.prepend do
+        get '/apidoc/iop', to: 'insights_cloud/iop_apidoc#apidoc'
+        get '/apidoc/iop/:filename', to: 'insights_cloud/iop_apidoc#apidoc_asset', constraints: { filename: %r{[^/]+} }
+      end
+    end
+
     initializer 'foreman_rh_cloud.register_plugin', :before => :finisher_hook do |app|
       app.reloader.to_prepare do
         ForemanRhCloud::Plugin.register
