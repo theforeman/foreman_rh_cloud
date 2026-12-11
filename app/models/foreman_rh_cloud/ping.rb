@@ -13,6 +13,7 @@ module ForemanRhCloud
       def service_urls
         {
           :advisor => "#{iop_smart_proxy_url}/api/insights/v1/status/live/",
+          :compliance => "#{iop_smart_proxy_url}/api/compliance/v2/status",
           :vulnerability => "#{iop_smart_proxy_url}/api/vulnerability/v1/apistatus",
         }
       end
