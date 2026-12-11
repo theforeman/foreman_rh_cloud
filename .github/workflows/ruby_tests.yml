@@ -24,7 +24,8 @@ jobs:
       fail-fast: false
       matrix:
         foreman:
-          - develop
+          # Temporary: Foreman core PF6 pull request. Revert to develop after #11422 merges.
+          - refs/pull/11422/head
     uses: theforeman/actions/.github/workflows/foreman_plugin.yml@v1
     with:
       plugin: foreman_rh_cloud

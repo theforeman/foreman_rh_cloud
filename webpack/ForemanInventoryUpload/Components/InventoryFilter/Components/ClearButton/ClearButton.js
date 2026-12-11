@@ -8,14 +8,13 @@ import { translate as __ } from 'foremanReact/common/I18n';
 const ClearButton = ({ onClear }) => (
   <Tooltip content={__('Clear')} position="top">
     <Button
+      icon={<TimesIcon />}
       variant="plain"
       className="inventory-clear-button"
       onClick={onClear}
       aria-label={__('Clear')}
       ouiaId="inventory-clear-button"
-    >
-      <TimesIcon />
-    </Button>
+    />
   </Tooltip>
 );
 

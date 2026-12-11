@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { translate as __ } from 'foremanReact/common/I18n';
-import SwitcherPF4 from '../../../common/Switcher/SwitcherPF4';
+import SwitcherPF from '../../../common/Switcher/SwitcherPF';
 import './insightsSettings.scss';
 import { useIopConfig } from '../../../common/Hooks/ConfigHooks';
 
@@ -19,7 +19,7 @@ const InsightsSettings = ({
 
   return (
     <div className="insights_settings">
-      <SwitcherPF4
+      <SwitcherPF
         id="insights_sync_switcher"
         label={__('Sync automatically')}
         tooltip={__(

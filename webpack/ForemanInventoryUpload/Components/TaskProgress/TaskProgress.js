@@ -13,9 +13,7 @@ import {
   DescriptionListDescription,
   Button,
   EmptyState,
-  EmptyStateIcon,
   EmptyStateBody,
-  Title,
   Flex,
   FlexItem,
   Tooltip,
@@ -169,11 +167,12 @@ const TaskProgress = ({
 
   if (!task) {
     return (
-      <EmptyState>
-        <EmptyStateIcon icon={ClockIcon} />
-        <Title headingLevel="h4" size="lg" ouiaId="task-progress-empty-title">
-          {__('No recent tasks')}
-        </Title>
+      <EmptyState
+        data-ouia-component-id="task-progress-empty-title"
+        headingLevel="h4"
+        icon={ClockIcon}
+        titleText={__('No recent tasks')}
+      >
         <EmptyStateBody>
           {emptyMessage || __('No tasks have been run yet.')}
         </EmptyStateBody>
