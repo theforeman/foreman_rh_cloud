@@ -43,7 +43,7 @@ module InsightsCloud
     def ensure_iop_mode
       return if ForemanRhCloud.with_iop_smart_proxy?
 
-      render file: Rails.root.join('public', '404.html'), status: :not_found, layout: false, content_type: 'text/html'
+      render file: Rails.root.join('public/404.html'), status: :not_found, layout: false, content_type: 'text/html'
     end
 
     def apidoc_root
