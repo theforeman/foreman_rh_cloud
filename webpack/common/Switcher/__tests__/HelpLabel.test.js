@@ -15,14 +15,14 @@ describe('HelpLabel', () => {
 
   it('renders a button when text is provided', () => {
     render(<HelpLabel id="test-id" text="Help text" />);
-    expect(screen.getByRole('button')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Help' })).toBeTruthy();
   });
 
   it('applies the provided className', () => {
     render(
       <HelpLabel id="test-id" text="Help text" className="custom-class" />
     );
-    const button = screen.getByRole('button');
+    const button = screen.getByRole('button', { name: 'Help' });
     expect(button.className).toContain('custom-class');
   });
 });

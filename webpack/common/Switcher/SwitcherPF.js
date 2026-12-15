@@ -2,9 +2,9 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { Switch } from '@patternfly/react-core';
 import { HelpLabel } from './HelpLabel';
-import './SwitcherPF4.scss';
+import './SwitcherPF.scss';
 
-const SwitcherPF4 = ({
+const SwitcherPF = ({
   id,
   label,
   tooltip,
@@ -28,7 +28,7 @@ const SwitcherPF4 = ({
   />
 );
 
-SwitcherPF4.propTypes = {
+SwitcherPF.propTypes = {
   id: PropTypes.string.isRequired,
   label: PropTypes.string,
   tooltip: PropTypes.string,
@@ -37,11 +37,11 @@ SwitcherPF4.propTypes = {
   onChange: PropTypes.func.isRequired,
 };
 
-SwitcherPF4.defaultProps = {
+SwitcherPF.defaultProps = {
   label: null,
   tooltip: null,
   isChecked: true,
   isDisabled: false,
 };
 
-export default SwitcherPF4;
+export default SwitcherPF;

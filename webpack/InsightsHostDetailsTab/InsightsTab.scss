@@ -3,16 +3,16 @@
     max-height: 650px;
     overflow-y: scroll;
     overflow-x: hidden;
-    margin-top: var(--pf-v5-global--spacer--md);
+    margin-top: var(--pf-t--global--spacer--md);
 
     &::-webkit-scrollbar {
-      width: var(--pf-v5-global--spacer--sm);
-      height: var(--pf-v5-global--spacer--sm);
+      width: var(--pf-t--global--spacer--sm);
+      height: var(--pf-t--global--spacer--sm);
     }
 
     &::-webkit-scrollbar-thumb {
-      background: var(--pf-v5-global--palette--black-900);
-      border-radius: var(--pf-v5-global--BorderRadius--sm);
+      background: var(--pf-t--global--icon--color--regular);
+      border-radius: var(--pf-t--global--border--radius--small);
       border: 3px solid transparent;
       background-clip: content-box;
     }
@@ -20,9 +20,9 @@
 }
 
 #new_host_details_insights_tab {
-  padding: var(--pf-v5-global--spacer--lg);
+  padding: var(--pf-t--global--spacer--lg);
 }
 
-#total-risks-dropdown-container ul.pf-v5-c-menu__list {
+#total-risks-dropdown-container ul.pf-v6-c-menu__list {
   margin-bottom: 0;
 }
