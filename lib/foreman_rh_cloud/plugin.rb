@@ -110,24 +110,31 @@ module ForemanRhCloud
             { 'insights_cloud/ui_requests': [:forward_request] },
             :resource_type => 'ForemanRhCloud'
           )
+          # Insights Planning permissions
+          # Every Insights Planning endpoint is a read, so there is no edit_roadmap counterpart.
+          permission(
+            :view_roadmap,
+            { 'insights_cloud/ui_requests': [:forward_request] },
+            :resource_type => 'ForemanRhCloud'
+          )
         end
 
         # Core RH Cloud permissions for inventory upload and sync
         rh_cloud_permissions = [:view_foreman_rh_cloud, :generate_foreman_rh_cloud, :view_insights_hits, :dispatch_cloud_requests, :control_organization_insights]
 
-        # Insights application permissions (Compliance, Vulnerability, Advisor)
-        insights_permissions = [:view_compliance, :edit_compliance, :view_vulnerability, :edit_vulnerability, :view_advisor, :edit_advisor]
+        # Insights application permissions (Compliance, Vulnerability, Advisor, Planning)
+        insights_permissions = [:view_compliance, :edit_compliance, :view_vulnerability, :edit_vulnerability, :view_advisor, :edit_advisor, :view_roadmap]
 
         plugin_permissions = rh_cloud_permissions + insights_permissions
 
-        read_only_permissions = [:view_foreman_rh_cloud, :view_insights_hits, :view_compliance, :view_vulnerability, :view_advisor]
+        read_only_permissions = [:view_foreman_rh_cloud, :view_insights_hits, :view_compliance, :view_vulnerability, :view_advisor, :view_roadmap]
 
         role 'ForemanRhCloud', plugin_permissions, 'Role granting permissions to view the hosts inventory,
                                                     generate a report, upload it to the cloud, download it locally,
-                                                    and manage Insights Compliance, Vulnerability and Advisor features'
+                                                    and manage Insights Compliance, Vulnerability, Advisor and Planning features'
 
         role 'ForemanRhCloud Read Only', read_only_permissions, 'Role granting read-only permissions to view
-                                                                 Insights Compliance, Vulnerability, Advisor, and host inventory'
+                                                                 Insights Compliance, Vulnerability, Advisor, Planning, and host inventory'
 
         role 'Cloud Connector', [:dispatch_cloud_requests], 'Role granting permission to dispatch cloud connector requests'
 
