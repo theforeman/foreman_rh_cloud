@@ -32,7 +32,7 @@ describe('InventoryAutoUpload', () => {
   it('renders the auto upload switcher', () => {
     render(<InventoryAutoUpload {...buildProps()} />);
     expect(
-      screen.getByRole('checkbox', { name: /Inventory Auto Upload/ })
+      screen.getByRole('switch', { name: /Inventory Auto Upload/ })
     ).toBeTruthy();
   });
 

@@ -18,10 +18,9 @@ const DropdownToggle = ({ items, ...props }) => {
           aria-label={__('Table actions')}
           onClick={() => setOpen(prev => !prev)}
           isExpanded={isOpen}
+          icon={<EllipsisVIcon />}
           ouiaId="toggle-dropdown-toggle"
-        >
-          <EllipsisVIcon />
-        </MenuToggle>
+        />
       )}
       isOpen={isOpen}
       shouldFocusToggleOnSelect

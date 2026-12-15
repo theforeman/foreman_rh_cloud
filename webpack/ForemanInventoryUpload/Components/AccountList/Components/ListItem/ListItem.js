@@ -12,11 +12,12 @@ import Dashboard from '../../../Dashboard';
 
 const ListItem = ({ label, account, defaultExpanded, onTaskStart }) => {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+  const toggleId = `account-${account.id}-toggle`;
   return (
-    <AccordionItem>
+    <AccordionItem isExpanded={isExpanded}>
       <AccordionToggle
+        id={toggleId}
         onClick={() => setIsExpanded(currentValue => !currentValue)}
-        isExpanded={isExpanded}
       >
         <span>
           <Label
@@ -29,7 +30,7 @@ const ListItem = ({ label, account, defaultExpanded, onTaskStart }) => {
         </span>
         <ListItemStatus key={`${label}_status`} account={account} />
       </AccordionToggle>
-      <AccordionContent isHidden={!isExpanded}>
+      <AccordionContent aria-labelledby={toggleId}>
         <Dashboard
           accountID={account.id}
           account={account}

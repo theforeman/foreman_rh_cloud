@@ -7,7 +7,6 @@ import {
   DataListItemCells,
   DataListCell,
   EmptyState,
-  EmptyStateIcon,
   EmptyStateBody,
   Title,
 } from '@patternfly/react-core';
@@ -24,11 +23,13 @@ import './taskHistory.scss';
 const TaskHistory = ({ tasks, title }) => {
   if (!tasks || tasks.length === 0) {
     return (
-      <EmptyState>
-        <EmptyStateIcon icon={CheckCircleIcon} />
-        <Title headingLevel="h4" size="lg" ouiaId="task-history-empty-title">
-          {__('No task history')}
-        </Title>
+      <EmptyState
+        data-ouia-component-id="task-history-empty-title"
+        headingLevel="h4"
+        icon={CheckCircleIcon}
+        status="success"
+        titleText={__('No task history')}
+      >
         <EmptyStateBody>
           {__('Previous tasks will appear here.')}
         </EmptyStateBody>

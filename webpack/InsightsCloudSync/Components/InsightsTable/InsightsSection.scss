@@ -16,7 +16,7 @@ section.ins-l-icon-group__with-major {
   * + * { margin-left: 0.46875rem; } // 7.5px = 0.46875rem
   .ins-battery:last-of-type {
     padding-left: 0.9375rem; // 15px = 0.9375rem
-    border-left: 2px solid #eaeaea;
+    border-left: 2px solid var(--pf-t--global--border--color--default);
     span.label{
       font-weight: 500;
       margin: 0 0.625rem; // 10px = 0.625rem
