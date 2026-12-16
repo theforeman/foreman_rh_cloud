@@ -34,8 +34,6 @@ module ForemanRhCloud
           'insights_cloud/api/machine_telemetries/forward_request should have a permission that grants access',
           'insights_cloud/api/machine_telemetries/branch_info should have a permission that grants access',
           'api/v2/advisor_engine/advisor_engine/host_details should have a permission that grants access',
-          'insights_cloud/iop_apidoc/apidoc should have a permission that grants access',
-          'insights_cloud/iop_apidoc/apidoc_asset should have a permission that grants access',
           'insights_cloud/iop_apidoc/forward_public_request should have a permission that grants access',
         ]
 

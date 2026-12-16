@@ -17,6 +17,26 @@ class UIRequestForwarderTest < ActiveSupport::TestCase
     ForemanRhCloud.stubs(:cert_base_url).returns('https://cert.cloud.example.com')
   end
 
+  test 'should forward public specifications to IoP without organization scoping' do
+    path = 'api/insights/v1/openapi.json'
+    request = ActionDispatch::Request.new(
+      'REQUEST_METHOD' => 'GET',
+      'HTTP_USER_AGENT' => 'Swagger UI'
+    )
+    InsightsCloud.stubs(:ui_base_url).returns('https://iop.example.com')
+    @forwarder.stubs(:http_user_agent).with(request).returns('Foreman;Swagger UI')
+    ForemanRhCloud::TagsAuth.any_instance.expects(:update_tag).never
+    upstream_response = stub(body: '{}', code: 200)
+    @forwarder.expects(:execute_cloud_request).with({
+      method: 'GET',
+      url: "https://iop.example.com/#{path}",
+      headers: { user_agent: 'Foreman;Swagger UI' },
+      organization: nil,
+    }).returns(upstream_response)
+
+    assert_equal upstream_response, @forwarder.forward_public_request(request, path)
+  end
+
   test 'should scope GET requests with proper tags' do
     user_agent = { :foo => :bar }
     params = {}
