@@ -55,9 +55,7 @@ module InsightsCloud
 
         return render body: response_obj.to_s, status: code, content_type: content_type
       rescue StandardError => e
-        # Catch any other exceptions here, such as Errno::ECONNREFUSED
-        logger.warn("Cloud request failed with exception: #{e}")
-        return render json: { error: e.to_s }, status: :bad_gateway
+        return render_cloud_error(e, :bad_gateway)
       end
 
       # Append redhat-specific headers
@@ -116,6 +114,12 @@ module InsightsCloud
 
     def base_url
       InsightsCloud.ui_base_url
+    end
+
+    def render_cloud_error(exception, status)
+      response_obj = exception.try(:response).presence || exception
+      logger.warn("Cloud request failed: #{response_obj}")
+      render json: { error: response_obj.to_s }, status: status
     end
 
     def render_message(msg, render_options = {})
