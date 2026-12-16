@@ -32,10 +32,14 @@ end
 namespace :foreman_rh_cloud do
   namespace :swagger_ui do
     desc 'Copy swagger-ui-dist assets for IoP API documentation'
-    task :compile do
+    task compile: :environment do
       require 'fileutils'
 
-      plugin_node_modules = File.join(Gem::Specification.find_by_name('foreman_rh_cloud').gem_dir, 'node_modules', 'swagger-ui-dist') rescue nil
+      begin
+        plugin_node_modules = File.join(Gem::Specification.find_by_name('foreman_rh_cloud').gem_dir, 'node_modules', 'swagger-ui-dist')
+      rescue Gem::MissingSpecError
+        plugin_node_modules = nil
+      end
       foreman_node_modules = File.join(Dir.pwd, 'node_modules', 'swagger-ui-dist')
       source_dir = [plugin_node_modules, foreman_node_modules].compact.find { |d| File.directory?(d) }
 
