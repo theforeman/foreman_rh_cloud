@@ -34,23 +34,5 @@ module InventoryUpload::Api
       assert_not_nil(actual_task = @response.parsed_body['task'])
       assert_equal test_task.id.to_s, actual_task['id']
     end
-
-    test 'Triggers Sources announcement task' do
-      test_task = FactoryBot.create(:some_task)
-
-      ForemanTasks.expects(:async_task)
-        .with(InsightsCloud::Async::CloudConnectorAnnounceTask, true)
-        .returns(test_task)
-
-      post :announce_to_sources, params: { instance_id: 'test-instance-id' }
-
-      assert_response :success
-
-      assert_equal 'test-instance-id', Setting[:rhc_instance_id]
-
-      actual_task = @response.parsed_body['task']
-      assert_not_nil actual_task
-      assert_equal test_task.id.to_s, actual_task['id']
-    end
   end
 end

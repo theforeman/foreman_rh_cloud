@@ -194,8 +194,8 @@ msgstr "Filtrer.."
 msgid "Fix host"
 msgstr "Fixer l'hôte"
 
-msgid "For more information about Insights and Cloud Connector, see:"
-msgstr "Pour plus d'informations sur Insights et Cloud Connector, consultez :"
+msgid "For more information about Insights, see:"
+msgstr "Pour plus d'informations sur Insights, consultez :"
 
 msgid "For more information about the Subscriptions service, see:"
 msgstr "Pour plus d'informations sur le service d'abonnements, consultez :"

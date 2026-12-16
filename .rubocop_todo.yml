@@ -190,7 +190,6 @@ Naming/RescuedExceptionsVariableName:
     - "app/services/foreman_rh_cloud/cloud_request.rb"
     - "app/services/foreman_rh_cloud/cloud_request_forwarder.rb"
     - "lib/foreman_inventory_upload/async/remove_insights_hosts_job.rb"
-    - "lib/insights_cloud/async/cloud_connector_announce_task.rb"
     - "lib/tasks/hybrid_cloud.rake"
     - "lib/tasks/insights.rake"
     - "test/jobs/exponential_backoff_test.rb"
@@ -222,7 +221,6 @@ Rails/Date:
 # AllowedReceivers: Gem::Specification
 Rails/DynamicFindBy:
   Exclude:
-    - "app/services/foreman_rh_cloud/cloud_connector.rb"
     - "lib/foreman_rh_cloud/engine.rb"
     - "test/unit/insights_facet_test.rb"
 
@@ -295,8 +293,6 @@ Rails/SkipsModelValidations:
 Rails/TimeZone:
   Exclude:
     - "app/models/insights_client_report_status.rb"
-    - "test/jobs/cloud_connector_announce_task_test.rb"
-    - "test/jobs/connector_playbook_execution_reporter_task_test.rb"
     - "test/jobs/insights_client_status_aging_test.rb"
     - "test/unit/services/foreman_rh_cloud/insights_status_cleaner_test.rb"
 
@@ -306,7 +302,6 @@ Rails/TimeZone:
 # SupportedStyles: nested, compact
 Style/ClassAndModuleChildren:
   Exclude:
-    - "app/controllers/api/v2/rh_cloud/cloud_request_controller.rb"
     - "app/controllers/insights_cloud/api/machine_telemetries_controller.rb"
     - "test/controllers/insights_cloud/api/cloud_request_controller_test.rb"
     - "test/controllers/insights_cloud/api/machine_telemetries_controller_test.rb"

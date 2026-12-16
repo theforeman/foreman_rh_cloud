@@ -187,7 +187,7 @@ msgstr "ფილტრი..."
 msgid "Fix host"
 msgstr "ჰოსტის გასწორება"
 
-msgid "For more information about Insights and Cloud Connector, see:"
+msgid "For more information about Insights, see:"
 msgstr ""
 
 msgid "For more information about the Subscriptions service, see:"

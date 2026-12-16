@@ -193,8 +193,8 @@ msgstr "过滤器..."
 msgid "Fix host"
 msgstr "修复主机"
 
-msgid "For more information about Insights and Cloud Connector, see:"
-msgstr "有关 Insights 和云连接器的更多信息，请参阅"
+msgid "For more information about Insights, see:"
+msgstr "有关 Insights 的更多信息，请参阅"
 
 msgid "For more information about the Subscriptions service, see:"
 msgstr "有关订阅服务的更多信息，请参阅："

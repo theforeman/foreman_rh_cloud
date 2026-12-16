@@ -4,12 +4,6 @@ module ForemanRhCloud
 
     private
 
-    def require_non_iop_smart_proxy
-      return unless ForemanRhCloud.with_iop_smart_proxy?
-
-      handle_iop_access_error('This feature is not available when using IoP Smart Proxy')
-    end
-
     def require_iop_smart_proxy
       return if ForemanRhCloud.with_iop_smart_proxy?
 

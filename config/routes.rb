@@ -79,11 +79,6 @@ Rails.application.routes.draw do
         end
       end
 
-      namespace 'rh_cloud' do
-        post 'announce_to_sources', to: 'inventory#announce_to_sources'
-        post 'cloud_request', to: 'cloud_request#update'
-      end
-
       namespace 'advisor_engine' do
         get 'host_details', to: 'advisor_engine#host_details'
       end

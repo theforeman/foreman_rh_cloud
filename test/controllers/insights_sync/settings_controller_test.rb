@@ -37,19 +37,20 @@ class SettingsControllerTest < ActionController::TestCase
   end
 
   test 'Should update an organization parameter' do
-    FactoryBot.create(:common_parameter, name: InsightsCloud.enable_cloud_remediations_param, value: false)
+    parameter = 'test_organization_parameter'
+    FactoryBot.create(:common_parameter, name: parameter, value: false)
     host = FactoryBot.create(:host)
 
     # make sure the parameter is there
-    assert_equal false, host.host_params[InsightsCloud.enable_cloud_remediations_param]
+    assert_equal false, host.host_params[parameter]
 
-    post :set_org_parameter, params: { parameter: InsightsCloud.enable_cloud_remediations_param, value: true, organization_id: host.organization.id }, session: set_session_user
+    post :set_org_parameter, params: { parameter: parameter, value: true, organization_id: host.organization.id }, session: set_session_user
 
     # needed for properly access host_params
     User.as_anonymous_admin do
       # refresh the host record
       host = Host.find(host.id)
-      assert_equal true, host.host_params[InsightsCloud.enable_cloud_remediations_param]
+      assert_equal true, host.host_params[parameter]
     end
   end
 end

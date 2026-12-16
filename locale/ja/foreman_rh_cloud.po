@@ -189,8 +189,8 @@ msgstr "フィルター.."
 msgid "Fix host"
 msgstr "ホストの修正"
 
-msgid "For more information about Insights and Cloud Connector, see:"
-msgstr "Insights と Cloud Connector の詳細は、以下を参照してください:"
+msgid "For more information about Insights, see:"
+msgstr "Insights の詳細は、以下を参照してください:"
 
 msgid "For more information about the Subscriptions service, see:"
 msgstr "サブスクリプションサービスの詳細は、以下を参照してください:"

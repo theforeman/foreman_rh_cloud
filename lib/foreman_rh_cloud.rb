@@ -151,10 +151,6 @@ module ForemanRhCloud
     "#{ForemanRhCloud::Engine.root}/config/rh_cert-api_chain.pem" unless ForemanRhCloud.with_iop_smart_proxy?
   end
 
-  def self.cloud_url_validator
-    @cloud_url_validator ||= Regexp.new(ENV['SATELLITE_RH_CLOUD_VALIDATOR'] || 'redhat.com$')
-  end
-
   def self.requests_delay
     @requests_delay ||= ENV['SATELLITE_RH_CLOUD_REQUESTS_DELAY']
   end

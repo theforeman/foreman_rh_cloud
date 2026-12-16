@@ -185,8 +185,8 @@
       "Fix host": [
         "Fixer l'hôte"
       ],
-      "For more information about Insights and Cloud Connector, see:": [
-        "Pour plus d'informations sur Insights et Cloud Connector, consultez :"
+      "For more information about Insights, see:": [
+        "Pour plus d'informations sur Insights, consultez :"
       ],
       "For more information about the Subscriptions service, see:": [
         "Pour plus d'informations sur le service d'abonnements, consultez :"
