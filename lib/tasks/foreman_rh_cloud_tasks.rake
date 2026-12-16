@@ -35,14 +35,16 @@ namespace :foreman_rh_cloud do
     task :compile do
       require 'fileutils'
 
-      source_dir = File.join(Dir.pwd, 'node_modules', 'swagger-ui-dist')
-      dest_dir = File.join(Dir.pwd, 'public', 'webpack', 'swagger-ui')
+      plugin_node_modules = File.join(Gem::Specification.find_by_name('foreman_rh_cloud').gem_dir, 'node_modules', 'swagger-ui-dist') rescue nil
+      foreman_node_modules = File.join(Dir.pwd, 'node_modules', 'swagger-ui-dist')
+      source_dir = [plugin_node_modules, foreman_node_modules].compact.find { |d| File.directory?(d) }
 
-      unless File.directory?(source_dir)
+      unless source_dir
         warn 'swagger-ui-dist not found in node_modules, skipping IoP API doc assets'
         next
       end
 
+      dest_dir = File.join(Dir.pwd, 'public', 'webpack', 'swagger-ui')
       FileUtils.mkdir_p(dest_dir)
       %w[swagger-ui-bundle.js swagger-ui-standalone-preset.js swagger-ui.css].each do |file|
         src = File.join(source_dir, file)

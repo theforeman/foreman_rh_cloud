@@ -55,6 +55,7 @@ module InsightsCloud
     def swagger_ui_dist_path(filename)
       candidates = [
         Rails.public_path.join('webpack', 'swagger-ui', filename),
+        ForemanRhCloud::Engine.root.join('node_modules', 'swagger-ui-dist', filename),
         Rails.root.join('node_modules', 'swagger-ui-dist', filename),
       ]
       candidates.find(&:exist?)
