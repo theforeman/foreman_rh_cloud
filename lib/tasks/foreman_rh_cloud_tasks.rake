@@ -29,6 +29,33 @@ namespace :foreman_rh_cloud do
   end
 end
 
+namespace :foreman_rh_cloud do
+  namespace :swagger_ui do
+    desc 'Copy swagger-ui-dist assets for IoP API documentation'
+    task :compile do
+      require 'fileutils'
+
+      source_dir = File.join(Dir.pwd, 'node_modules', 'swagger-ui-dist')
+      dest_dir = File.join(Dir.pwd, 'public', 'webpack', 'swagger-ui')
+
+      unless File.directory?(source_dir)
+        warn 'swagger-ui-dist not found in node_modules, skipping IoP API doc assets'
+        next
+      end
+
+      FileUtils.mkdir_p(dest_dir)
+      %w[swagger-ui-bundle.js swagger-ui-standalone-preset.js swagger-ui.css].each do |file|
+        src = File.join(source_dir, file)
+        FileUtils.cp(src, File.join(dest_dir, file)) if File.exist?(src)
+      end
+    end
+  end
+end
+
+if Rake::Task.task_defined?('assets:precompile')
+  Rake::Task['assets:precompile'].enhance(['foreman_rh_cloud:swagger_ui:compile'])
+end
+
 Rake::Task[:test].enhance ['test:foreman_rh_cloud']
 
 load 'tasks/jenkins.rake'
