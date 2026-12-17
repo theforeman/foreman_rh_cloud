@@ -133,7 +133,8 @@ module ForemanRhCloud
 
         add_permissions_to_default_roles Role::ORG_ADMIN => plugin_permissions,
           Role::MANAGER => plugin_permissions,
-          Role::SYSTEM_ADMIN => plugin_permissions
+          Role::SYSTEM_ADMIN => plugin_permissions,
+          Role::VIEWER => read_only_permissions
 
         # Adding a top-level menu item
         sub_menu :top_menu, :insights_menu, caption: N_('Insights'), icon: 'fa fa-cloud', after: :hosts_menu do
