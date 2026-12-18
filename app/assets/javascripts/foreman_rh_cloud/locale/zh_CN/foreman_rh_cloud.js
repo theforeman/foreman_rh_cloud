@@ -185,8 +185,8 @@
       "Fix host": [
         "修复主机"
       ],
-      "For more information about Insights and Cloud Connector, see:": [
-        "有关 Insights 和云连接器的更多信息，请参阅"
+      "For more information about Insights, see:": [
+        "有关 Insights 的更多信息，请参阅"
       ],
       "For more information about the Subscriptions service, see:": [
         "有关订阅服务的更多信息，请参阅："

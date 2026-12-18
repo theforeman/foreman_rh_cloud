@@ -185,7 +185,7 @@
       "Fix host": [
         "ჰოსტის გასწორება"
       ],
-      "For more information about Insights and Cloud Connector, see:": [
+      "For more information about Insights, see:": [
         ""
       ],
       "For more information about the Subscriptions service, see:": [

@@ -185,8 +185,8 @@
       "Fix host": [
         "호스트 수정"
       ],
-      "For more information about Insights and Cloud Connector, see:": [
-        "Insights 및 Cloud Connector에 대한 자세한 내용은 다음을 참조하세요."
+      "For more information about Insights, see:": [
+        "Insights에 대한 자세한 내용은 다음을 참조하세요."
       ],
       "For more information about the Subscriptions service, see:": [
         "서브스크립션 서비스에 대한 자세한 정보는 다음을 참조하십시오:"
