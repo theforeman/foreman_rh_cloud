@@ -9,11 +9,18 @@ module ForemanInventoryUpload
         organization = Organization.find(organization_id)
         action_subject(organization)
 
+        report_filename = if hosts_filter.present?
+                            ForemanInventoryUpload.unique_facts_archive_name(organization_id, hosts_filter)
+                          else
+                            ForemanInventoryUpload.facts_archive_name(organization_id, hosts_filter)
+                          end
+
         plan_self(
           base_folder: base_folder,
           organization_id: organization_id,
           hosts_filter: hosts_filter,
-          upload: upload
+          upload: upload,
+          report_filename: report_filename
         )
 
         sequence do
@@ -21,13 +28,14 @@ module ForemanInventoryUpload
             GenerateHostReport,
             base_folder,
             organization_id,
-            hosts_filter
+            hosts_filter,
+            report_filename
           )
           if upload
             plan_action(
               QueueForUploadJob,
               base_folder,
-              ForemanInventoryUpload.facts_archive_name(organization_id, hosts_filter),
+              report_filename,
               organization_id
             )
           end
@@ -54,14 +62,17 @@ module ForemanInventoryUpload
       end
 
       def report_file_path
-        filename = ForemanInventoryUpload.facts_archive_name(input[:organization_id], input[:hosts_filter])
+        # Tasks planned before per-run filenames were introduced have no stored name.
+        filename = input[:report_filename] || ForemanInventoryUpload.facts_archive_name(input[:organization_id], input[:hosts_filter])
 
         if input[:upload]
-          # For upload tasks, check: done folder (uploaded), uploads folder (queued), generated_reports folder (failed upload)
+          # For upload tasks, check this run's own files first: uploads folder (queued),
+          # generated_reports folder (failed upload). The done folder is shared between
+          # runs of the same filter, so it is only a fallback once this run's file moved on.
           [
-            ForemanInventoryUpload.done_file_path(filename),
             ForemanInventoryUpload.uploads_file_path(filename),
             File.join(input[:base_folder], filename),
+            ForemanInventoryUpload.done_file_path(ForemanInventoryUpload.canonical_archive_name(filename)),
           ].find { |path| File.exist?(path) }
         else
           # For generate-only tasks, only check generated_reports folder

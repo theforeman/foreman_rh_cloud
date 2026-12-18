@@ -1,13 +1,14 @@
 module ForemanInventoryUpload
   module Async
     class GenerateHostReport < ::Actions::EntryAction
-      def plan(base_folder, organization_id, filter)
+      def plan(base_folder, organization_id, filter, filename = nil)
         plan_self(
           base_folder: base_folder,
           organization_id: organization_id,
           filter: filter
         )
-        input[:target] = File.join(base_folder, ForemanInventoryUpload.facts_archive_name(input[:organization_id], input[:filter]))
+        filename ||= ForemanInventoryUpload.facts_archive_name(input[:organization_id], input[:filter])
+        input[:target] = File.join(base_folder, filename)
       end
 
       def run
