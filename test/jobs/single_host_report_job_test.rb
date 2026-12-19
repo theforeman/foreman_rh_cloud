@@ -40,6 +40,8 @@ class SingleHostReportJobTest < ActiveSupport::TestCase
 
   test 'plan calls super with id filter' do
     expected_filter = "id=#{@host.id}"
+    SecureRandom.stubs(:uuid).returns('11111111-2222-3333-4444-555555555555')
+    expected_archive_name = ForemanInventoryUpload.unique_facts_archive_name(@host.organization_id, expected_filter)
 
     action = create_action(ForemanInventoryUpload::Async::SingleHostReportJob)
     organization = Organization.find(@host.organization_id)
@@ -51,7 +53,8 @@ class SingleHostReportJobTest < ActiveSupport::TestCase
       ForemanInventoryUpload::Async::GenerateHostReport,
       base_folder,
       @host.organization_id,
-      expected_filter
+      expected_filter,
+      expected_archive_name
     )
   end
 
@@ -106,7 +109,8 @@ class SingleHostReportJobTest < ActiveSupport::TestCase
 
   test 'generates report with correct archive name for single host' do
     expected_filter = "id=#{@host.id}"
-    expected_archive_name = ForemanInventoryUpload.facts_archive_name(@host.organization_id, expected_filter)
+    SecureRandom.stubs(:uuid).returns('11111111-2222-3333-4444-555555555555')
+    expected_archive_name = ForemanInventoryUpload.unique_facts_archive_name(@host.organization_id, expected_filter)
 
     action = create_action(ForemanInventoryUpload::Async::SingleHostReportJob)
     organization = Organization.find(@host.organization_id)
@@ -120,6 +124,8 @@ class SingleHostReportJobTest < ActiveSupport::TestCase
       expected_archive_name,
       @host.organization_id
     )
+    assert_equal ForemanInventoryUpload.facts_archive_name(@host.organization_id, expected_filter),
+      ForemanInventoryUpload.canonical_archive_name(expected_archive_name)
   end
 
   test 'respects IoP mode for facet creation' do

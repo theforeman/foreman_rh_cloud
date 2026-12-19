@@ -51,7 +51,9 @@ namespace :rh_cloud_inventory do
 
           if task.result == 'success'
             unless Setting[:subscription_connection_enabled]
-              target_file = File.join(base_folder, ForemanInventoryUpload.facts_archive_name(organization_id, filter))
+              # Filtered reports carry a per-run name, so ask the action where it landed.
+              target_file = task.main_action.report_file_path ||
+                            File.join(base_folder, ForemanInventoryUpload.facts_archive_name(organization_id, filter))
               puts "Generated #{target_file} for organization id #{organization_id}"
             end
           else

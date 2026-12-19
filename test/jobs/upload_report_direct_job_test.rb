@@ -378,6 +378,32 @@ class UploadReportDirectJobTest < ActiveSupport::TestCase
     FileUtils.rm_f(done_file_path) if defined?(done_file_path) && done_file_path
   end
 
+  test 'moves per-run report to the done folder under the canonical name' do
+    FileUtils.mkdir_p(@uploads_folder)
+    unique_name = ForemanInventoryUpload.unique_facts_archive_name(@organization.id, 'id=53609')
+    source_file = File.join(@uploads_folder, unique_name)
+    File.write(source_file, 'report content')
+
+    done_file_path = ForemanInventoryUpload.done_file_path(
+      ForemanInventoryUpload.facts_archive_name(@organization.id, 'id=53609')
+    )
+
+    action = create_action(ForemanInventoryUpload::Async::UploadReportDirectJob)
+    action.expects(:action_subject).with(@organization)
+    action.stubs(:upload_file).returns(nil)
+
+    plan_action(action, source_file, @organization.id)
+
+    with_writable_output(action)
+    action.send(:try_execute)
+
+    assert File.exist?(done_file_path), "expected #{done_file_path} to exist"
+    refute File.exist?(File.join(ForemanInventoryUpload.done_folder, unique_name))
+  ensure
+    FileUtils.rm_f(source_file) if defined?(source_file) && source_file
+    FileUtils.rm_f(done_file_path) if defined?(done_file_path) && done_file_path
+  end
+
   test 'FileUpload wrapper delegates to file object' do
     # Create test file
     FileUtils.mkdir_p(File.dirname(@filename))

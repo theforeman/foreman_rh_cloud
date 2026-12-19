@@ -115,7 +115,11 @@ module ForemanInventoryUpload
 
       def move_to_done_folder
         FileUtils.mkdir_p(ForemanInventoryUpload.done_folder)
-        done_file = ForemanInventoryUpload.done_file_path(File.basename(filename))
+        # Per-run names keep concurrent generations apart, but the done folder only
+        # needs the latest archive, so collapse back to the canonical name.
+        done_file = ForemanInventoryUpload.done_file_path(
+          ForemanInventoryUpload.canonical_archive_name(File.basename(filename))
+        )
         if File.exist?(done_file)
           logger.warn("Destination file #{done_file} already exists. Overwriting with new report.")
         end
