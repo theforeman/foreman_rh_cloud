@@ -10,13 +10,18 @@ module InventoryUpload::Api
     end
 
     test 'Starts report generation' do
+      test_task = FactoryBot.create(:some_task)
+
       Api::V2::RhCloud::InventoryController.any_instance
         .expects(:start_report_generation)
         .with(@test_org.id.to_s, @disconnected)
+        .returns(test_task)
 
       post :generate_report, params: { organization_id: @test_org.id, no_upload: @disconnected }
 
       assert_response :success
+      assert_equal test_task.id.to_s, @response.parsed_body['id'].to_s
+      assert_equal 'success', @response.parsed_body['action_status']
     end
 
     test 'Starts inventory sync action' do

@@ -26,9 +26,10 @@ module Api
           organization_id = params[:organization_id]
           disconnected = params[:no_upload] || false
 
-          start_report_generation(organization_id, disconnected)
+          task = start_report_generation(organization_id, disconnected)
 
           render json: {
+            id: task.id,
             action_status: 'success',
           }, status: :ok
         end
