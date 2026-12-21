@@ -51,6 +51,24 @@ describe('Dashboard', () => {
     ).toBeDisabled();
   });
 
+  it('links a scheduled report to its parent task', async () => {
+    renderDashboard({
+      account: {
+        id: 1,
+        generate_task: {
+          id: 'scheduled-parent',
+          state: 'stopped',
+          result: 'success',
+          uploaded: true,
+        },
+      },
+    });
+
+    expect(
+      await screen.findByRole('link', { name: 'View task details' })
+    ).toHaveAttribute('href', '/foreman_tasks/tasks/scheduled-parent');
+  });
+
   it('shows an empty state when account data is missing', async () => {
     renderDashboard({ account: null, onTaskStart: null });
 

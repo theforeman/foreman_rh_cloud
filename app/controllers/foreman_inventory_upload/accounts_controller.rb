@@ -6,11 +6,10 @@ module ForemanInventoryUpload
 
       accounts = Hash[
         labels.map do |id, label|
-          generate_task = latest_task_for(id, ForemanInventoryUpload::Async::HostInventoryReportJob)
+          generate_task, report_action = latest_report_for(id)
 
-          # Check sub-action completion status
-          generated_status = sub_action_status(generate_task, 'GenerateHostReport')
-          uploaded_status = sub_action_status(generate_task, 'UploadReportDirectJob')
+          generated_status = sub_action_status(generate_task, report_action, 'GenerateHostReport')
+          uploaded_status = sub_action_status(generate_task, report_action, 'UploadReportDirectJob')
 
           report_file_paths = ForemanInventoryUpload.report_file_paths(id)
 
@@ -19,7 +18,7 @@ module ForemanInventoryUpload
             {
               generated_status: generated_status,
               uploaded_status: uploaded_status,
-              generate_task: task_json(generate_task),
+              generate_task: task_json(generate_task, report_action),
               report_file_paths: report_file_paths,
               id: id,
             },
@@ -38,49 +37,92 @@ module ForemanInventoryUpload
       'foreman_rh_cloud'
     end
 
-    def latest_task_for(org_id, job_class)
-      ForemanTasks::Task
-        .for_action_types([job_class.name])
-        .joins(:links)
-        .where(foreman_tasks_links: {
-          resource_type: 'Organization',
-          resource_id: org_id,
-        })
-        .select_duration
-        .order('started_at DESC')
-        .first
+    def latest_report_for(org_id)
+      report_class = ForemanInventoryUpload::Async::HostInventoryReportJob
+      scheduled_class = ForemanInventoryUpload::Async::GenerateAllReportsJob
+      candidates = ForemanTasks::Task
+                   .for_action_types([report_class.name, scheduled_class.name])
+                   .joins(:links)
+                   .where(foreman_tasks_links: { resource_type: 'Organization', resource_id: org_id })
+                   .select_duration
+                   .order('started_at DESC NULLS FIRST, foreman_tasks_tasks.id DESC')
+
+      offset = 0
+      loop do
+        batch = candidates.limit(50).offset(offset).to_a
+        break if batch.empty?
+
+        batch.each do |task|
+          if task[:label] == report_class.name
+            next if !task.started_at && task.state == 'stopped'
+
+            return [task, task.main_action]
+          end
+
+          # A future scheduled run is not a report attempt. The parent can also
+          # be linked to an organization for which no report was planned.
+          next unless task.started_at
+
+          report_action = scheduled_reports(task).find { |action| action.input[:organization_id].to_i == org_id }
+          return [task, report_action] if report_action
+        end
+        break if batch.size < 50
+
+        offset += batch.size
+      end
+      [nil, nil]
     end
 
-    def sub_action_status(task, action_class_name)
-      return nil unless task
+    def scheduled_reports(task)
+      @scheduled_reports ||= {}
+      @scheduled_reports[task.id] ||= begin
+        task.main_action&.all_planned_actions(ForemanInventoryUpload::Async::HostInventoryReportJob) || []
+      rescue StandardError => e
+        Rails.logger.warn("Failed to get scheduled reports for task #{task.id}: #{e.message}")
+        []
+      end
+    end
 
-      # For UploadReportDirectJob: use the recorded upload result so a completed
-      # upload stays successful even while later steps run or fail.
+    def sub_action_status(task, report_action, action_class_name)
+      return nil unless task && report_action
+
+      if task[:label] == ForemanInventoryUpload::Async::GenerateAllReportsJob.name
+        return scheduled_sub_action_status(task, report_action, action_class_name)
+      end
+
       if action_class_name == 'UploadReportDirectJob'
-        main_action = task.main_action
-        return nil unless main_action.respond_to?(:input)
-        return nil unless main_action.input[:upload]
-        return nil unless main_action.respond_to?(:uploaded?)
-
-        return 'success' if main_action.uploaded?
+        return nil unless report_action.respond_to?(:input) && report_action.input[:upload]
+        return nil unless report_action.respond_to?(:uploaded?)
+        return 'success' if report_action.uploaded?
         return task.state unless task.state == 'stopped'
         return 'error' if %w[error warning].include?(task.result.to_s)
 
-        # Upload requested but not completed (e.g. skipped due to disconnect/cert)
-        'unknown'
+        return 'unknown'
       end
 
-      # If task is still running, return the state
       return task.state unless task.state == 'stopped'
-
-      # For GenerateHostReport: always show status if task completed (generation always runs)
       task.result if action_class_name == 'GenerateHostReport'
     rescue StandardError => e
       Rails.logger.warn("Failed to get sub-action status for #{action_class_name} in task #{task.id}: #{e.message}")
       nil
     end
 
-    def task_json(task)
+    def scheduled_sub_action_status(task, report_action, action_class_name)
+      upload = action_class_name == 'UploadReportDirectJob'
+      return nil if upload && !report_action.input[:upload]
+      return 'success' if upload && report_action.uploaded?
+
+      action_class = upload ? ForemanInventoryUpload::Async::UploadReportDirectJob : ForemanInventoryUpload::Async::GenerateHostReport
+      action = report_action.all_planned_actions(action_class).first
+      state = action&.run_step&.state&.to_s
+      return state if %w[success error].include?(state) && !upload
+      return 'error' if state == 'error'
+      return 'unknown' if %w[skipped skipping cancelled].include?(state) || task.state == 'stopped'
+
+      task.state
+    end
+
+    def task_json(task, report_action)
       return nil unless task
 
       {
@@ -92,33 +134,26 @@ module ForemanInventoryUpload
         started_at: task.started_at,
         ended_at: task.ended_at,
         duration: task.try(:duration)&.to_f,
-        report_file_path: task_report_file_path(task),
-        uploaded: task_uploaded?(task),
+        report_file_path: task_report_file_path(task, report_action),
+        uploaded: task_uploaded?(task, report_action),
       }
     end
 
-    def task_report_file_path(task)
+    def task_report_file_path(task, report_action)
       return nil unless task&.state == 'stopped'
+      return nil unless report_action.respond_to?(:report_file_path)
 
-      # Get the main action from the task
-      main_action = task.main_action
-      return nil unless main_action.respond_to?(:report_file_path)
-
-      main_action.report_file_path
+      report_action.report_file_path
     rescue StandardError => e
       Rails.logger.warn("Failed to get report file path for task #{task.id}: #{e.message}")
       nil
     end
 
-    def task_uploaded?(task)
-      return false unless task
+    def task_uploaded?(task, report_action)
+      return false unless task && report_action.respond_to?(:uploaded?)
 
-      main_action = task.main_action
-      return false unless main_action.respond_to?(:uploaded?)
-
-      # Use the recorded upload completion from this task, not overall task.result
-      # (a later step can fail after upload) and not leftover done-folder files.
-      !!main_action.uploaded?
+      # Use the recorded upload completion, not the parent task's result or files.
+      !!report_action.uploaded?
     rescue StandardError => e
       Rails.logger.warn("Failed to determine upload status for task #{task.id}: #{e.message}")
       false
