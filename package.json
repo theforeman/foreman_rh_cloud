@@ -1,6 +1,6 @@
 {
   "name": "foreman_rh_cloud",
-  "version": "13.2.13",
+  "version": "13.2.14",
   "description": "Inventory Upload =============",
   "main": "index.js",
   "scripts": {
