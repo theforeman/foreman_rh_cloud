@@ -1,3 +1,3 @@
 module ForemanRhCloud
-  VERSION = '13.2.13'.freeze
+  VERSION = '13.2.14'.freeze
 end
