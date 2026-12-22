@@ -47,6 +47,9 @@ module ForemanInventoryUpload
                    .select_duration
                    .order('started_at DESC NULLS FIRST, foreman_tasks_tasks.id DESC')
 
+      best = nil
+      best_time = nil
+      waiting = nil
       offset = 0
       loop do
         batch = candidates.limit(50).offset(offset).to_a
@@ -56,31 +59,55 @@ module ForemanInventoryUpload
           if task[:label] == report_class.name
             next if !task.started_at && task.state == 'stopped'
 
-            return [task, task.main_action]
+            time = task.started_at || Time.current
+            if best_time.nil? || time > best_time
+              best = [task, task.main_action]
+              best_time = time
+            end
+            next
           end
 
-          # A future scheduled run is not a report attempt. The parent can also
-          # be linked to an organization for which no report was planned.
+          # A parent cannot start a report after it has ended. Avoid loading
+          # older plans that cannot be more recent than the selected report.
           next unless task.started_at
+          next if best_time && task.ended_at && task.ended_at < best_time
 
-          report_action = scheduled_reports(task).find { |action| action.input[:organization_id].to_i == org_id }
-          return [task, report_action] if report_action
+          report = scheduled_reports(task).find { |action| action.input[:organization_id].to_i == org_id }
+          next unless report
+
+          time = report_generation_step(report)&.started_at
+          if time && (best_time.nil? || time > best_time)
+            best = [task, report]
+            best_time = time
+          elsif time.nil?
+            waiting ||= [task, report]
+          end
         end
         break if batch.size < 50
 
         offset += batch.size
       end
-      [nil, nil]
+      best || waiting || [nil, nil]
     end
 
     def scheduled_reports(task)
       @scheduled_reports ||= {}
       @scheduled_reports[task.id] ||= begin
-        task.main_action&.all_planned_actions(ForemanInventoryUpload::Async::HostInventoryReportJob) || []
+        # main_action normally suppresses execution-plan loading errors.
+        raise "Execution plan unavailable for task #{task.id}" unless task.execution_plan(false)
+
+        action = task.main_action
+        raise "Main action unavailable for task #{task.id}" unless action
+
+        action.all_planned_actions(ForemanInventoryUpload::Async::HostInventoryReportJob)
       rescue StandardError => e
         Rails.logger.warn("Failed to get scheduled reports for task #{task.id}: #{e.message}")
-        []
+        raise
       end
+    end
+
+    def report_generation_step(report_action)
+      report_action.all_planned_actions(ForemanInventoryUpload::Async::GenerateHostReport).first&.run_step
     end
 
     def sub_action_status(task, report_action, action_class_name)
@@ -117,7 +144,7 @@ module ForemanInventoryUpload
       state = action&.run_step&.state&.to_s
       return state if %w[success error].include?(state) && !upload
       return 'error' if state == 'error'
-      return 'unknown' if %w[skipped skipping cancelled].include?(state) || task.state == 'stopped'
+      return 'unknown' if (upload && state == 'success') || %w[skipped skipping cancelled].include?(state) || task.state == 'stopped'
 
       task.state
     end
@@ -125,7 +152,7 @@ module ForemanInventoryUpload
     def task_json(task, report_action)
       return nil unless task
 
-      {
+      details = {
         id: task.id,
         label: task.label,
         state: task.state,
@@ -137,6 +164,41 @@ module ForemanInventoryUpload
         report_file_path: task_report_file_path(task, report_action),
         uploaded: task_uploaded?(task, report_action),
       }
+      if task[:label] == ForemanInventoryUpload::Async::GenerateAllReportsJob.name
+        details.merge!(scheduled_report_details(task, report_action))
+        details[:parent_task_active] = %w[running paused].include?(task.state)
+      end
+      details
+    end
+
+    def scheduled_report_details(task, report_action)
+      steps = report_action.all_planned_actions.filter_map(&:run_step)
+      states = steps.map { |step| step.state.to_s }
+      generation = report_generation_step(report_action)
+      started_at = generation&.started_at
+      completed = steps.any? && (states - %w[success skipped cancelled]).empty?
+      failed = states.include?('error')
+      finished = completed || failed || task.state == 'stopped'
+      state = if finished
+                'stopped'
+              elsif task.state == 'paused'
+                'paused'
+              else
+                'running'
+              end
+      result = if failed
+                 'error'
+               elsif completed && generation&.state.to_s == 'success' && states.all? { |step_state| step_state == 'success' }
+                 'success'
+               elsif finished
+                 'unknown'
+               else
+                 'pending'
+               end
+      ended_at = finished ? steps.filter_map(&:ended_at).max : nil
+      duration = started_at ? ((ended_at || Time.current) - started_at).to_f : nil
+      progress = steps.empty? ? 0 : steps.sum { |step| step.progress_done.to_f } / steps.size
+      { state: state, result: result, progress: progress, started_at: started_at, ended_at: ended_at, duration: duration }
     end
 
     def task_report_file_path(task, report_action)

@@ -224,7 +224,8 @@ const TaskProgress = ({
   const isTaskRunning = task.state === 'running' || task.state === 'paused';
 
   // Buttons should be disabled if loading, task is running, or we're waiting for new task data
-  const areButtonsDisabled = isLoading || isTaskRunning || isStartingNewTask;
+  const areButtonsDisabled =
+    isLoading || isTaskRunning || isStartingNewTask || task.parent_task_active;
 
   // Show 100% for completed tasks, otherwise use reported progress
   // If starting a new task, show 0% to give immediate feedback
@@ -322,6 +323,7 @@ TaskProgress.propTypes = {
     duration: PropTypes.number,
     report_file_path: PropTypes.string,
     uploaded: PropTypes.bool,
+    parent_task_active: PropTypes.bool,
   }),
   title: PropTypes.string,
   emptyMessage: PropTypes.string,
