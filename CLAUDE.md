@@ -25,7 +25,6 @@ bundle exec [command]
 This is a Foreman plugin that connects a Foreman/Satellite instance to the Red Hat Hybrid Cloud Console. It handles:
 - Inventory report generation and upload
 - Recommendations and remediations synchronization from Red Hat Insights
-- Cloud-initiated remediations via Cloud Connector
 - Client tools request forwarding (e.g., insights-client)
 
 This is a Rails engine plugin with React frontend components.
@@ -165,7 +164,6 @@ Each namespace follows Rails directory structure (`app/{models,controllers,views
   - `InventorySync::Async::InventoryScheduledSync` - Daily inventory sync
   - `InsightsCloud::Async::InsightsScheduledSync` - Daily recommendations sync
   - `InsightsCloud::Async::InsightsClientStatusAging` - Daily status cleanup
-  - `InsightsCloud::Async::CloudConnectorAnnounceTask` - Daily Sources registration check (self-healing)
 
 **Key models:**
 - `InsightsRule` - Problem definitions from Red Hat Insights
@@ -178,7 +176,6 @@ Each namespace follows Rails directory structure (`app/{models,controllers,views
 
 **Controllers:**
 - `/api/rh_cloud/inventory/*` - Inventory operations API
-- `/api/rh_cloud/cloud_request/*` - Client tools request forwarding
 - `/insights_cloud/*` - Insights UI and sync operations
 - `/foreman_inventory_upload/*` - Inventory upload UI
 
@@ -254,18 +251,6 @@ return (
 3. **Sync rules** - Download rule definitions
 4. **Display** - Show on hosts list, host details, and dedicated recommendations page
 5. **Remediate** - Generate REX job with Ansible playbook from cloud
-
-### Cloud Connector (Cloud-Initiated Remediations)
-
-Setup via foremanctl (`foremanctl deploy --add-feature cloud-connector`):
-- `rhcd` service (listener)
-- `yggdrasil-worker-forwarder` (worker)
-- `rhc_instance_id` setting set via Foreman API
-- Registration in Red Hat Sources registry via `POST /api/v2/rh_cloud/announce_to_sources`
-
-Sources registration is also checked daily by `CloudConnectorAnnounceTask` for self-healing.
-
-Flow: Cloud UI → rhcd → worker → Foreman API → REX job → playbook execution
 
 ### Client Tools Forwarding
 

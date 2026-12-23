@@ -18,18 +18,5 @@ module ForemanRhCloud
       retriever = ForemanRhCloud::HitRemediationsRetriever.new(hit_remediation_pairs, logger: template_logger)
       retriever.create_playbook
     end
-
-    apipie :method, 'Returns a Red Hat remediation playbook compiled on console.redhat.com' do
-      required :playbook_url, String, desc: 'URL of the playbook on console.redhat.com'
-      required :organization_id, Integer, desc: 'Id of the organization that owns the playbook'
-      returns String, desc: 'Playbook downloaded from the cloud'
-    end
-    def download_rh_playbook(playbook_url, organization_id)
-      retriever = ForemanRhCloud::URLRemediationsRetriever.new(url: playbook_url, organization_id: organization_id, logger: template_logger)
-
-      cached("rh_playbook_#{playbook_url}") do
-        retriever.create_playbook
-      end
-    end
   end
 end

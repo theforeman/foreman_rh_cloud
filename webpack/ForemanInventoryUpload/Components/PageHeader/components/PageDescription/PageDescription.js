@@ -90,7 +90,7 @@ export const PageDescription = () => {
         </a>
       </Content>
       <Content component="p" ouiaId="text-more-info-insights">
-        {__('For more information about Insights and Cloud Connector, see:')}
+        {__('For more information about Insights, see:')}
         &nbsp;
         <a
           href="https://console.redhat.com/security/insights/"

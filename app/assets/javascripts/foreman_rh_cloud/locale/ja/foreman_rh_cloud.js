@@ -185,8 +185,8 @@
       "Fix host": [
         "ホストの修正"
       ],
-      "For more information about Insights and Cloud Connector, see:": [
-        "Insights と Cloud Connector の詳細は、以下を参照してください:"
+      "For more information about Insights, see:": [
+        "Insights の詳細は、以下を参照してください:"
       ],
       "For more information about the Subscriptions service, see:": [
         "サブスクリプションサービスの詳細は、以下を参照してください:"
