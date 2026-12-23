@@ -262,6 +262,17 @@ class UIRequestForwarderTest < ActiveSupport::TestCase
     assert_equal :tags, result
   end
 
+  test 'scope_request? should return nil for Insights Planning endpoints' do
+    get_req = ActionDispatch::Request.new(
+      'REQUEST_URI' => '/api/roadmap/v1/lifecycle/rhel',
+      'REQUEST_METHOD' => 'GET',
+      'rack.input' => ::Puma::NullIO.new
+    )
+
+    result = @forwarder.send(:scope_request?, get_req, 'api/roadmap/v1/lifecycle/rhel')
+    assert_nil result
+  end
+
   test 'trailing slash on tagged endpoint should still resolve to tagged pattern' do
     get_req = ActionDispatch::Request.new(
       'REQUEST_URI' => '/api/compliance/v2/systems/',
@@ -355,6 +366,159 @@ class UIRequestForwarderTest < ActiveSupport::TestCase
     assert_raises(::Foreman::PermissionMissingException) do
       @forwarder.forward_request(req, 'api/inventory/v1/hosts', 'test_controller', @user, @organization, @location)
     end
+  end
+
+  # Insights Planning: view_roadmap gates both the GET endpoints and the
+  # host_ids POST lookups, which are reads with a filter body rather than writes.
+  test 'should allow GET request to Insights Planning lifecycle when user has view_roadmap permission' do
+    req = build_request(method: 'GET', uri: '/api/roadmap/v1/lifecycle/rhel')
+
+    @user.stubs(:can?).with(:view_roadmap).returns(true)
+    @forwarder.expects(:execute_cloud_request).returns(true)
+
+    @forwarder.forward_request(req, 'api/roadmap/v1/lifecycle/rhel', 'test_controller', @user, @organization, @location)
+  end
+
+  test 'should deny GET request to Insights Planning lifecycle when user lacks view_roadmap permission' do
+    req = build_request(method: 'GET', uri: '/api/roadmap/v1/lifecycle/rhel')
+
+    @user.stubs(:can?).with(:view_roadmap).returns(false)
+    @forwarder.expects(:execute_cloud_request).never
+
+    assert_raises(::Foreman::PermissionMissingException) do
+      @forwarder.forward_request(req, 'api/roadmap/v1/lifecycle/rhel', 'test_controller', @user, @organization, @location)
+    end
+  end
+
+  test 'should allow GET request to Insights Planning v2 systems when user has view_roadmap permission' do
+    req = build_request(method: 'GET', uri: '/api/roadmap/v2/relevant/lifecycle/app-streams/systems')
+
+    @user.stubs(:can?).with(:view_roadmap).returns(true)
+    @forwarder.expects(:execute_cloud_request).returns(true)
+
+    @forwarder.forward_request(req, 'api/roadmap/v2/relevant/lifecycle/app-streams/systems', 'test_controller', @user, @organization, @location)
+  end
+
+  test 'should allow POST request to Insights Planning relevant hosts when user has view_roadmap permission' do
+    req = build_request(method: 'POST', uri: '/api/roadmap/v1/relevant/upcoming-changes/hosts', data: '{"host_ids": ["8e1b1c3a-0d2f-4f5a-9b6c-7d8e9f0a1b2c"]}')
+
+    @user.stubs(:can?).with(:view_roadmap).returns(true)
+    @forwarder.expects(:execute_cloud_request).returns(true)
+
+    @forwarder.forward_request(req, 'api/roadmap/v1/relevant/upcoming-changes/hosts', 'test_controller', @user, @organization, @location)
+  end
+
+  test 'should deny POST request to Insights Planning relevant hosts when user lacks view_roadmap permission' do
+    req = build_request(method: 'POST', uri: '/api/roadmap/v1/relevant/upcoming-changes/hosts', data: '{"host_ids": ["8e1b1c3a-0d2f-4f5a-9b6c-7d8e9f0a1b2c"]}')
+
+    @user.stubs(:can?).with(:view_roadmap).returns(false)
+    @forwarder.expects(:execute_cloud_request).never
+
+    assert_raises(::Foreman::PermissionMissingException) do
+      @forwarder.forward_request(req, 'api/roadmap/v1/relevant/upcoming-changes/hosts', 'test_controller', @user, @organization, @location)
+    end
+  end
+
+  test 'should not forward internal Insights Planning admin routes even with view_roadmap permission' do
+    req = build_request(method: 'GET', uri: '/api/roadmap/admin/notifications')
+
+    @user.stubs(:can?).with(:view_roadmap).returns(true)
+    @forwarder.expects(:execute_cloud_request).never
+
+    assert_raises(::ForemanRhCloud::InsightsApiForwarder::UnsupportedOperationError) do
+      @forwarder.forward_request(req, 'api/roadmap/admin/notifications', 'test_controller', @user, @organization, @location)
+    end
+  end
+
+  # Path canonicalization: a gateway may resolve dot segments after this class has
+  # matched a permission pattern, so such paths must never be matched or forwarded.
+  TRAVERSAL_PATHS = [
+    # Plain dot segments
+    'api/roadmap/v1/../admin/notifications',
+    'api/roadmap/v1/./lifecycle/rhel',
+    'api/compliance/v2/policies/../../roadmap/admin/notifications',
+    # Percent-encoded dots
+    'api/roadmap/v1/%2e%2e/admin/notifications',
+    'api/roadmap/v1/%2E%2E/admin/notifications',
+    # Encoded slash hiding the dot segment inside one literal segment
+    'api/roadmap/v1/..%2fadmin/notifications',
+    'api/roadmap/v1/..%2Fadmin/notifications',
+    'api/roadmap/v1/%2e%2e%2fadmin/notifications',
+    'api/compliance/v2/x/..%2f..%2froadmap/admin/notifications',
+    # Double encoding, which needs more than one decoding pass
+    'api/roadmap/v1/%252e%252e/admin/notifications',
+    'api/roadmap/v1/%252e%252e%252fadmin/notifications',
+    # Encoded control character
+    'api/roadmap/v1/%0aevil',
+  ].freeze
+
+  TRAVERSAL_PATHS.each do |path|
+    test "should refuse to forward path with dot segments: #{path}" do
+      req = build_request(method: 'GET', uri: "/#{path}")
+
+      @user.stubs(:can?).returns(true)
+      @forwarder.expects(:execute_cloud_request).never
+
+      assert_raises(::ForemanRhCloud::InsightsApiForwarder::UnsupportedOperationError) do
+        @forwarder.forward_request(req, path, 'test_controller', @user, @organization, @location)
+      end
+    end
+  end
+
+  test 'should refuse to forward a path containing a newline' do
+    path = "evil\napi/roadmap/v1/lifecycle/rhel"
+    req = build_request(method: 'GET', uri: "/#{path}")
+
+    @user.stubs(:can?).returns(true)
+    @forwarder.expects(:execute_cloud_request).never
+
+    assert_raises(::ForemanRhCloud::InsightsApiForwarder::UnsupportedOperationError) do
+      @forwarder.forward_request(req, path, 'test_controller', @user, @organization, @location)
+    end
+  end
+
+  # The refusal lives in resolve_pattern, so every caller sees it, not just
+  # forward_request.
+  TRAVERSAL_PATHS.each do |path|
+    test "resolve_pattern should not match traversable path: #{path}" do
+      assert_nil @forwarder.send(:resolve_pattern, path)
+    end
+
+    test "required_permission_for should return nil for traversable path: #{path}" do
+      assert_nil @forwarder.send(:required_permission_for, path, 'GET')
+    end
+  end
+
+  test 'scope_request? should return nil for a traversable path' do
+    get_req = ActionDispatch::Request.new(
+      'REQUEST_URI' => '/api/inventory/v1/hosts/..%2f..%2froadmap/admin',
+      'REQUEST_METHOD' => 'GET',
+      'rack.input' => ::Puma::NullIO.new
+    )
+
+    assert_nil @forwarder.send(:scope_request?, get_req, 'api/inventory/v1/hosts/..%2f..%2froadmap/admin')
+  end
+
+  test 'should still forward a path with a dot inside a segment' do
+    path = 'api/insights/v1/rule/insights.plugins.kernel_panic|KERNEL_PANIC'
+    req = build_request(method: 'GET', uri: "/#{path}")
+
+    @user.stubs(:can?).with(:view_advisor).returns(true)
+    ::ForemanRhCloud::TagsAuth.any_instance.expects(:update_tag)
+    @forwarder.expects(:execute_cloud_request).returns(true)
+
+    @forwarder.forward_request(req, path, 'test_controller', @user, @organization, @location)
+  end
+
+  test 'should still forward a path whose segment percent-decodes to something harmless' do
+    path = 'api/insights/v1/rule/insights%2eplugins%2ekernel_panic|KERNEL_PANIC'
+    req = build_request(method: 'GET', uri: "/#{path}")
+
+    @user.stubs(:can?).with(:view_advisor).returns(true)
+    ::ForemanRhCloud::TagsAuth.any_instance.expects(:update_tag)
+    @forwarder.expects(:execute_cloud_request).returns(true)
+
+    @forwarder.forward_request(req, path, 'test_controller', @user, @organization, @location)
   end
 
   # Edge case: anonymous user
@@ -452,6 +616,28 @@ class UIRequestForwarderTest < ActiveSupport::TestCase
     # Unmapped paths (no pattern matches at all)
     { path: 'api/unknown/endpoint', permissions: {} },
     { path: 'api/tasks/v1/some_task', permissions: {} },
+    # Insights Planning - relevant host lookups take a host_ids body via POST (read-only)
+    { path: 'api/roadmap/v1/relevant/lifecycle/app-streams/hosts', permissions: { 'POST' => :view_roadmap } },
+    { path: 'api/roadmap/v1/relevant/lifecycle/rhel/hosts', permissions: { 'POST' => :view_roadmap } },
+    { path: 'api/roadmap/v1/relevant/upcoming-changes/hosts', permissions: { 'POST' => :view_roadmap } },
+    # Insights Planning - v1 read-only endpoints
+    { path: 'api/roadmap/v1/lifecycle/rhel', permissions: { 'GET' => :view_roadmap } },
+    { path: 'api/roadmap/v1/lifecycle/rhel/9/4', permissions: { 'GET' => :view_roadmap } },
+    { path: 'api/roadmap/v1/lifecycle/app-streams', permissions: { 'GET' => :view_roadmap } },
+    { path: 'api/roadmap/v1/lifecycle/app-streams/9/packages', permissions: { 'GET' => :view_roadmap } },
+    { path: 'api/roadmap/v1/lifecycle/host-uuids', permissions: { 'GET' => :view_roadmap } },
+    { path: 'api/roadmap/v1/relevant/lifecycle/rhel', permissions: { 'GET' => :view_roadmap } },
+    { path: 'api/roadmap/v1/relevant/upcoming-changes', permissions: { 'GET' => :view_roadmap } },
+    { path: 'api/roadmap/v1/upcoming-changes', permissions: { 'GET' => :view_roadmap } },
+    # Insights Planning - v2 read-only endpoints
+    { path: 'api/roadmap/v2/lifecycle/rhel', permissions: { 'GET' => :view_roadmap } },
+    { path: 'api/roadmap/v2/relevant/lifecycle/app-streams/systems', permissions: { 'GET' => :view_roadmap } },
+    { path: 'api/roadmap/v2/relevant/lifecycle/rhel/9/4/systems', permissions: { 'GET' => :view_roadmap } },
+    { path: 'api/roadmap/v2/upcoming-changes', permissions: { 'GET' => :view_roadmap } },
+    # Insights Planning - internal admin routes are never forwarded
+    { path: 'api/roadmap/admin/notifications', permissions: {} },
+    # Insights Planning - unknown API versions are not forwarded
+    { path: 'api/roadmap/v3/lifecycle/rhel', permissions: {} },
     # Boundary: suffixed paths must not match anchored patterns (but still match the catch-all)
     { path: 'api/vulnerability/v1/status_extra', permissions: { 'GET' => :view_vulnerability } },
     { path: 'api/vulnerability/v1/cves/business_risk_foo', permissions: { 'GET' => :view_vulnerability } },
