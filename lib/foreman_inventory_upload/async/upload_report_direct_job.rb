@@ -46,29 +46,38 @@ module ForemanInventoryUpload
         :link
       end
 
-      def plan(filename, organization_id)
+      def plan(source, organization_id)
         organization = Organization.find(organization_id)
         action_subject(organization)
 
-        plan_self(
-          filename: filename,
-          organization_id: organization_id
-        )
+        input = { organization_id: organization_id }
+        input.merge!(source) if source.is_a?(Hash)
+        input[:filename] = source unless source.is_a?(Hash)
+        plan_self(input)
       end
 
       def try_execute
         output[:uploaded] = false
 
+        if input[:report_id]
+          execute_upload
+        else
+          LegacyArchiveLock.synchronize(shared: true) { execute_upload }
+        end
+      end
+
+      def execute_upload
+        report&.uploading!
         if content_disconnected?
           logger.info('Upload canceled: connection to Insights is not enabled.')
-          ForemanInventoryUpload.log_inventory_report_saved(logger, filename)
+          log_saved_or_skip_report
           done!
           return
         end
 
         unless organization.owner_details&.dig('upstreamConsumer', 'idCert')
           logger.info("Skipping organization '#{organization}', no candlepin certificate defined.")
-          ForemanInventoryUpload.log_inventory_report_saved(logger, filename)
+          log_saved_or_skip_report
           done!
           return
         end
@@ -83,12 +92,15 @@ module ForemanInventoryUpload
         move_to_done_folder
         output[:uploaded] = true
         done!
+      rescue StandardError
+        report&.failed!
+        raise
       end
 
       def upload_file(cer_path)
         cert_content = File.read(cer_path)
 
-        File.open(filename, 'rb') do |file|
+        with_report_file do |file|
           # Wrap file with FileUpload class for RestClient multipart handling
           # RestClient requires objects with :read, :path, and :content_type methods
           wrapped_file = FileUpload.new(file, content_type: 'application/vnd.redhat.qpc.tar+tgz')
@@ -114,6 +126,8 @@ module ForemanInventoryUpload
       end
 
       def move_to_done_folder
+        return complete_report(uploaded: true) if report
+
         FileUtils.mkdir_p(ForemanInventoryUpload.done_folder)
         done_file = ForemanInventoryUpload.done_file_path(File.basename(filename))
         if File.exist?(done_file)
@@ -163,7 +177,7 @@ module ForemanInventoryUpload
       end
 
       def filename
-        input[:filename]
+        report&.filename || input[:filename]
       end
 
       def organization
@@ -181,6 +195,35 @@ module ForemanInventoryUpload
 
       def rescue_strategy_for_self
         Dynflow::Action::Rescue::Fail
+      end
+
+      private
+
+      def report
+        @report ||= ForemanInventoryUpload::Report.where(organization_id: input[:organization_id]).find(input[:report_id]) if input[:report_id]
+      end
+
+      def with_report_file(&block)
+        return report.archive.open(&block) if report
+
+        File.open(filename, 'rb', &block)
+      end
+
+      def log_saved_or_skip_report
+        if report
+          complete_report
+        else
+          ForemanInventoryUpload.log_inventory_report_saved(logger, filename)
+        end
+      end
+
+      def complete_report(uploaded: false)
+        return unless report
+
+        report.update!(
+          state: uploaded ? :completed : :skipped,
+          uploaded_at: uploaded ? Time.current : nil
+        )
       end
     end
   end
