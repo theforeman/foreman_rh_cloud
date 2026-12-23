@@ -51,6 +51,49 @@ describe('Dashboard', () => {
     ).toBeDisabled();
   });
 
+  it('links a scheduled report to its parent task', async () => {
+    renderDashboard({
+      account: {
+        id: 1,
+        generate_task: {
+          id: 'scheduled-parent',
+          state: 'stopped',
+          result: 'success',
+          uploaded: true,
+        },
+      },
+    });
+
+    expect(
+      await screen.findByRole('link', { name: 'View task details' })
+    ).toHaveAttribute('href', '/foreman_tasks/tasks/scheduled-parent');
+  });
+
+  it('keeps actions disabled while a scheduled parent is active', async () => {
+    renderDashboard({
+      account: {
+        id: 1,
+        generate_task: {
+          id: 'scheduled-parent',
+          state: 'stopped',
+          result: 'success',
+          uploaded: true,
+          report_file_path: '/report',
+          parent_task_active: true,
+        },
+      },
+    });
+
+    expect(await screen.findByText('Completed')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View task details' })).toHaveAttribute(
+      'href',
+      '/foreman_tasks/tasks/scheduled-parent'
+    );
+    expect(screen.getByRole('button', { name: 'Generate report' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Generate and upload report' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Download report' })).toBeDisabled();
+  });
+
   it('shows an empty state when account data is missing', async () => {
     renderDashboard({ account: null, onTaskStart: null });
 

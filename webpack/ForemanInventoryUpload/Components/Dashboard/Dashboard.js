@@ -44,6 +44,7 @@ Dashboard.propTypes = {
       duration: PropTypes.number,
       report_file_path: PropTypes.string,
       uploaded: PropTypes.bool,
+      parent_task_active: PropTypes.bool,
     }),
   }),
   onTaskStart: PropTypes.func,
