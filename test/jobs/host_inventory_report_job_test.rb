@@ -26,7 +26,8 @@ class HostInventoryReportJobTest < ActiveSupport::TestCase
       ForemanInventoryUpload::Async::GenerateHostReport,
       base_folder,
       organization.id,
-      hosts_filter
+      hosts_filter,
+      ForemanInventoryUpload.facts_archive_name(organization.id, hosts_filter)
     )
   end
 
@@ -128,13 +129,15 @@ class HostInventoryReportJobTest < ActiveSupport::TestCase
       ForemanInventoryUpload::Async::GenerateHostReport,
       base_folder,
       organization.id,
-      ''
+      '',
+      ForemanInventoryUpload.facts_archive_name(organization.id, '')
     )
   end
 
   test 'handles custom hosts_filter parameter' do
     custom_filter = 'name~production'
-    expected_archive_name = ForemanInventoryUpload.facts_archive_name(organization.id, custom_filter)
+    SecureRandom.stubs(:uuid).returns('11111111-2222-3333-4444-555555555555')
+    expected_archive_name = ForemanInventoryUpload.unique_facts_archive_name(organization.id, custom_filter)
 
     action = create_action(ForemanInventoryUpload::Async::HostInventoryReportJob)
     action.expects(:action_subject).with(organization)
@@ -145,7 +148,8 @@ class HostInventoryReportJobTest < ActiveSupport::TestCase
       ForemanInventoryUpload::Async::GenerateHostReport,
       base_folder,
       organization.id,
-      custom_filter
+      custom_filter,
+      expected_archive_name
     )
     assert_action_planned_with(
       action,
@@ -154,6 +158,32 @@ class HostInventoryReportJobTest < ActiveSupport::TestCase
       expected_archive_name,
       organization.id
     )
+  end
+
+  test 'filtered reports get a distinct archive name per run' do
+    custom_filter = 'id=53609'
+
+    names = 2.times.map do
+      action = create_action(ForemanInventoryUpload::Async::HostInventoryReportJob)
+      action.expects(:action_subject).with(organization)
+      plan_action(action, base_folder, organization.id, custom_filter, upload)
+      action.input[:report_filename]
+    end
+
+    refute_equal names.first, names.last
+    names.each do |name|
+      assert_equal ForemanInventoryUpload.facts_archive_name(organization.id, custom_filter),
+        ForemanInventoryUpload.canonical_archive_name(name)
+    end
+  end
+
+  test 'unfiltered reports keep the canonical archive name' do
+    action = create_action(ForemanInventoryUpload::Async::HostInventoryReportJob)
+    action.expects(:action_subject).with(organization)
+    plan_action(action, base_folder, organization.id, '', upload)
+
+    assert_equal ForemanInventoryUpload.facts_archive_name(organization.id, ''),
+      action.input[:report_filename]
   end
 
   test 'handles invalid hosts_filter parameter' do
@@ -228,6 +258,41 @@ class HostInventoryReportJobTest < ActiveSupport::TestCase
 
     # Cleanup
     FileUtils.rm_f(done_path)
+  end
+
+  test 'report_file_path finds the done file under the canonical name for filtered reports' do
+    custom_filter = 'id=53609'
+    done_path = ForemanInventoryUpload.done_file_path(
+      ForemanInventoryUpload.facts_archive_name(organization.id, custom_filter)
+    )
+
+    FileUtils.mkdir_p(File.dirname(done_path))
+    FileUtils.touch(done_path)
+
+    action = create_action(ForemanInventoryUpload::Async::HostInventoryReportJob)
+    action.expects(:action_subject).with(organization)
+    plan_action(action, base_folder, organization.id, custom_filter, true)
+
+    refute_equal ForemanInventoryUpload.facts_archive_name(organization.id, custom_filter),
+      action.input[:report_filename]
+    assert_equal done_path, action.report_file_path
+
+    FileUtils.rm_f(done_path)
+  end
+
+  test 'report_file_path falls back to the canonical name for tasks planned without one' do
+    filename = ForemanInventoryUpload.facts_archive_name(organization.id, hosts_filter)
+    generated_path = File.join(base_folder, filename)
+
+    FileUtils.mkdir_p(base_folder)
+    FileUtils.touch(generated_path)
+
+    action = create_action(ForemanInventoryUpload::Async::HostInventoryReportJob)
+    action.expects(:action_subject).with(organization)
+    plan_action(action, base_folder, organization.id, hosts_filter, true)
+    action.input.delete(:report_filename)
+
+    assert_equal generated_path, action.report_file_path
   end
 
   test 'report_file_path finds file in uploads folder for upload tasks' do

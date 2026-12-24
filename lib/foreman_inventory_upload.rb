@@ -1,4 +1,7 @@
 module ForemanInventoryUpload
+  ARCHIVE_EXTENSION = '.tar.xz'.freeze
+  UNIQUE_TOKEN_SEPARATOR = '--'.freeze
+
   def self.base_folder
     @base_folder ||= Rails.root.join('tmp/red_hat_inventory').to_s
   end
@@ -58,7 +61,21 @@ module ForemanInventoryUpload
   end
 
   def self.facts_archive_name(organization, filter = nil)
-    "report_for_#{organization}#{filter.empty? ? nil : "[#{filter.to_s.parameterize}]"}.tar.xz"
+    "report_for_#{organization}#{filter.empty? ? nil : "[#{filter.to_s.parameterize}]"}#{ARCHIVE_EXTENSION}"
+  end
+
+  # Filtered reports (eg. per-host ones triggered on every check-in) can be generated
+  # concurrently for the same filter, so each run gets its own file to avoid siblings
+  # overwriting and unlinking each other's archive.
+  def self.unique_facts_archive_name(organization, filter)
+    facts_archive_name(organization, filter).sub(
+      /#{Regexp.escape(ARCHIVE_EXTENSION)}\z/,
+      "#{UNIQUE_TOKEN_SEPARATOR}#{SecureRandom.uuid}#{ARCHIVE_EXTENSION}"
+    )
+  end
+
+  def self.canonical_archive_name(filename)
+    filename.sub(/#{UNIQUE_TOKEN_SEPARATOR}\h{8}(-\h{4}){3}-\h{12}#{Regexp.escape(ARCHIVE_EXTENSION)}\z/, ARCHIVE_EXTENSION)
   end
 
   def self.upload_url
