@@ -28,10 +28,13 @@ module ForemanRhCloud
 
         # These actions use client or Smart Proxy authentication rather than a
         # permission that can be delegated to a non-admin user.
+        # IopApidocController inherits from ActionController::Base (no Foreman
+        # auth chain), so its actions are intentionally public — same as /apidoc.
         tests_to_skip "AccessPermissionsTest" => [
           'insights_cloud/api/machine_telemetries/forward_request should have a permission that grants access',
           'insights_cloud/api/machine_telemetries/branch_info should have a permission that grants access',
           'api/v2/advisor_engine/advisor_engine/host_details should have a permission that grants access',
+          'insights_cloud/iop_apidoc/forward_public_request should have a permission that grants access',
         ]
 
         # Add permissions
