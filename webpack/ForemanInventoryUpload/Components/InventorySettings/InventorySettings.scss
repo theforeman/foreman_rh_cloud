@@ -14,14 +14,11 @@
       font-weight: 600;
       font-size: var(--pf-t--global--font--size--md);
     }
+  }
+}
 
-    .child-settings {
-      margin-top: 10px;
-      margin-left: 0;
-
-      .child-settings-spacer {
-        display: none;
-      }
-    }
+.inventory-settings {
+  .child-settings {
+    margin-top: 10px;
   }
 }

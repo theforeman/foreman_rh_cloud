@@ -1,7 +1,14 @@
 label.foreman-rh-cloud-switcher {
-  display: block;
+  display: inline-flex;
+  align-items: center;
   font-weight: 400;
   margin-bottom: 5px;
+
+  .switcher-label {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
 
   .switcher-help-label {
     padding-left: 5px;

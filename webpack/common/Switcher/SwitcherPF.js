@@ -20,10 +20,10 @@ const SwitcherPF = ({
     isDisabled={isDisabled}
     onChange={onChange}
     label={
-      <div>
+      <span className="switcher-label">
         {label}
         <HelpLabel text={tooltip} id={id} className="switcher-help-label" />
-      </div>
+      </span>
     }
   />
 );
