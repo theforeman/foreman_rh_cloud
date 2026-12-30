@@ -12,6 +12,7 @@ export const HelpLabel = ({ text, id, className }) => {
       <Button
         icon={<HelpIcon />}
         variant="plain"
+        isInline
         aria-label={__('Help')}
         ouiaId={`help-button-${id}`}
         className={className}

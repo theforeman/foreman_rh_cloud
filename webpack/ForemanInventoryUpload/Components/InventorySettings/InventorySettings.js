@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { translate as __ } from 'foremanReact/common/I18n';
-import { Flex, FlexItem, Title } from '@patternfly/react-core';
+import { Title } from '@patternfly/react-core';
 
 import AdvancedSetting from './AdvancedSetting';
 import {
@@ -59,20 +59,13 @@ const InventorySettings = () => {
       {!minimalDataCollectionSelected &&
         Object.keys(childSettingsDict).length > 0 && (
           <div className="child-settings">
-            <Flex>
-              <FlexItem flex={{ default: 'flexNone' }}>
-                <span className="child-settings-spacer" />
-              </FlexItem>
-              <FlexItem flex={{ default: 'flex_1' }}>
-                {Object.keys(childSettingsDict).map(key => (
-                  <AdvancedSetting
-                    key={key}
-                    setting={key}
-                    settingsDict={childSettingsDict}
-                  />
-                ))}
-              </FlexItem>
-            </Flex>
+            {Object.keys(childSettingsDict).map(key => (
+              <AdvancedSetting
+                key={key}
+                setting={key}
+                settingsDict={childSettingsDict}
+              />
+            ))}
           </div>
         )}
     </div>
